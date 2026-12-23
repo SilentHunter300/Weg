@@ -101,7 +101,7 @@ if(!/^[A-Za-z0-9]{16,40}$/.test(ROOM||"")){ROOM=Array.from(crypto.getRandomValue
 LS.set("w_room",ROOM);if(location.hash.slice(1)!==ROOM)history.replaceState(null,"","#"+ROOM);
 let ST={c:{},set:{lang:"de",focus:{}},u:0};
 try{const s=JSON.parse(LS.get("w_state")||"null");if(s&&s.c)ST=Object.assign(ST,s)}catch(e){}
-ST.set=Object.assign({lang:"de",focus:{}},ST.set||{});ST.own=ST.own||[];ST.gseen=ST.gseen||[];buildCards();
+ST.set=Object.assign({lang:"de",focus:{}},ST.set||{});ST.own=ST.own||[];ST.gseen=ST.gseen||[];ST.exams=ST.exams||[];buildCards();
 let state={v:"home"},sess=null;
 const save=()=>{ST.u=Date.now();LS.set("w_state",JSON.stringify(ST));clearTimeout(save.t);save.t=setTimeout(push,2500)};
 
@@ -113,6 +113,7 @@ function merge(remote){if(!remote||!remote.c)return false;let ch=false;
   if((remote.reset||0)>(ST.reset||0)){ST.c={};ST.reset=remote.reset;ch=true}
   if(remote.own){const ids=new Set(ST.own.map(o=>o.id));remote.own.forEach(o=>{if(!ids.has(o.id)){ST.own.push(o);ch=true}});if(ch)buildCards()}
   if(remote.gseen)ST.gseen=[...new Set([...ST.gseen,...remote.gseen])];
+  if(remote.exams){const have=new Set(ST.exams.map(x=>x.at));remote.exams.forEach(x=>{if(!have.has(x.at)){ST.exams.push(x);ch=true}})}
   for(const [k,v] of Object.entries(remote.c)){const l=ST.c[k];if(!l||(v.u||0)>(l.u||0)){ST.c[k]=v;ch=true}}
   if((remote.u||0)>(ST.u||0)&&remote.set){ST.set=Object.assign(ST.set,remote.set);ch=true}return ch}
 async function pull(){try{const rows=await rpc("w_get",{p_room:ROOM});const r=(rows||[]).find(x=>x.key==="state"),rs=(rows||[]).find(x=>x.key==="reset");
@@ -151,6 +152,22 @@ let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}
 function say(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,"").replace(/\s\/\s/g,", "));u.lang=lang==="de"?"de-DE":"en-GB";
   const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="de"?"de":"en-g"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=lang==="de"?.9:1;speechSynthesis.speak(u)}catch(e){toast("النطق مش متاح على الجهاز ده")}}
 const hasVoice=lang=>voices.some(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));
+
+/* ---------- 🎯 الاختبار ---------- */
+const SEC={h:"🎧 Hören",l:"📄 Lesen",g:"🧩 Wortschatz",w:"✍️ Schreiben"};let examRun=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startExam(l){const q=[];DATA.exams[l].parts.forEach(p=>{
+  if(p.s==="h"||p.s==="g")shuf(p.items).forEach(it=>{const ord=shuf(it.o.map((o,k)=>k));q.push({s:p.s,au:it.au,q:it.q,o:ord.map(k=>it.o[k]),a:ord.indexOf(it.a)})});
+  else if(p.s==="l")p.items.forEach(it=>q.push({s:"l",text:p.text,st:it.st,a:it.a?1:0}));
+  else q.push({s:"w",text:p.text,fields:p.fields})});
+  examRun={lvl:l,q,i:0,ans:[],plays:{}};go("exam")}
+const wnorm=s=>String(s).toLowerCase().replace(/[.,!?;:]/g,"").replace(/ä/g,"ä").replace(/\s+/g," ").trim();
+function examScore(X){const tot={h:[0,0],l:[0,0],g:[0,0],w:[0,0]},wrong=[];
+  X.q.forEach((it,i)=>{const a=X.ans[i];
+    if(it.s==="w"){it.fields.forEach((f,k)=>{const v=wnorm((a||[])[k]||""),ok=f.a.some(x=>wnorm(x)===v);tot.w[1]++;if(ok)tot.w[0]++;else wrong.push({q:f.l,you:(a||[])[k],ok:f.a[0]})})}
+    else{tot[it.s][1]++;if(a===it.a)tot[it.s][0]++;else wrong.push({q:it.s==="l"?it.st:it.q+(it.s==="h"?" — «"+it.au+"»":""),you:it.s==="l"?(a===1?"richtig":a===0?"falsch":""):it.o[a],ok:it.s==="l"?(it.a?"richtig":"falsch"):it.o[it.a]})}});
+  const p={};let n=0,d=0;for(const s in tot){p[s]=tot[s][1]?Math.round(100*tot[s][0]/tot[s][1]):0;n+=tot[s][0];d+=tot[s][1]}
+  const sc=Math.round(100*n/d);if(!X.saved){X.saved=1;ST.exams.push({lvl:X.lvl,at:Date.now(),sc,p});ST.exams=ST.exams.slice(-30);save()}return {sc,p,wrong}}
 
 /* ---------- 🎤 النطق ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const canListen=()=>!!SR;
@@ -203,7 +220,7 @@ function render(){
     <h2>معاك قد إيه؟</h2>
     <div class="modes"><button class="main" data-mode="quick">⚡ دقيقتين<small>10 كروت</small></button><button data-mode="ten">☕ 10 دقايق<small>30 كارت</small></button>
       <button data-go="listen">🎧 مواصلات<small>من غير إيد، بالسماعات</small></button><button data-go="book">📖 قاعد بالكتاب<small>فصل كامل بكلماته</small></button></div>
-    <div class="modes" style="grid-template-columns:repeat(3,1fr);margin-top:10px">${lang==="de"?`<button data-go="grammar" style="min-height:64px">📘 جرامر</button>`:`<button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
+    <div class="modes" style="grid-template-columns:repeat(${lang==="de"?4:3},1fr);margin-top:10px">${lang==="de"?`<button data-go="grammar" style="min-height:64px">📘 جرامر</button>`:`<button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}${lang==="de"?`<button data-go="exams" style="min-height:64px">🎯 اختبار</button>`:""}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
     ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${lang==="de"?"Deutsch":"English"}.</p>`:""}
     <div class="box" style="margin-top:14px"><h2>وصلت لفين</h2><div class="lv">${LEVELS[lang].map(l=>{const x=lvlPct(lang,l);return x?`<div class="lvr"><b>${l}</b><div class="bar"><i style="width:${x.p}%"></i></div><small>${x.p}%</small></div>`:`<div class="lvr"><b>${l}</b><span class="soon">قريب</span><small></small></div>`}).join("")}</div>
       <p class="muted" style="margin:10px 0 0">الكلمة بتتحسب "عارفها" لما متحتاجش تراجعها قبل أسبوع.</p></div>
@@ -249,6 +266,25 @@ function render(){
   }else if(v==="tips"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💡 تلخبطات</h2></div><p class="muted" style="margin-top:0">حاجات بتتلخبط كتير، ومتوزعة في كروت A1 لـB1.</p>
     <div class="words">${Object.values(CARDS).filter(c=>c.lang==="en"&&/ \/ /.test(c.w[0])).map(c=>`<div class="wr"><span></span><div><div class="d">${H(c.w[0])}</div><div class="a">${H(c.w[1])}</div><div class="a" dir="ltr" style="text-align:left">${H(c.w[2])}</div></div><button data-tsay="${c.id}">🔊</button></div>`).join("")}</div>`;
+  }else if(v==="exams"){
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>🎯 اختبار على شكل Goethe</h2></div>
+    <p class="muted" style="margin-top:0">حوالي 10 دقايق: استماع، وقراية، وجرامر وكلمات، وكتابة. النتيجة بتظهر في الآخر، والنجاح من 60%. ده تدريب على شكل الامتحان، مش الامتحان الحقيقي.</p>
+    ${Object.entries(DATA.exams).map(([l,x])=>{const past=ST.exams.filter(e=>e.lvl===l).sort((a,b)=>b.at-a.at).slice(0,3);return `<div class="box"><div class="row"><div><h2 style="margin:0">${l}</h2><span class="muted" dir="ltr">${H(x.t)}</span></div><button class="main" data-exam="${l}" style="background:var(--acc);color:#14161F;border:0;font-weight:700">ابدأ</button></div>
+      ${past.length?`<p class="muted" style="margin:10px 0 0">آخر محاولات: ${past.map(e=>`${e.sc}%${e.sc>=60?" ✓":""}`).join(" · ")}</p>`:""}</div>`}).join("")}
+    <p class="muted">لو جبت 80% أو أكتر في محاولتين ورا بعض في نفس المستوى، غالباً تبقى جاهز تبدأ تذاكر نماذج Goethe الرسمية (Modellsatz) وتحجز الامتحان.</p>`;
+  }else if(v==="exam"){
+    const X=examRun;if(!X)return go("exams");const it=X.q[X.i];
+    if(!it){const res=examScore(X);
+      app.innerHTML=`<div class="top"><button class="back" data-go="exams">رجوع</button><h2>نتيجة ${X.lvl}</h2></div>
+      <div class="box done"><div class="big">${res.sc}%</div><h2>${res.sc>=80?"ممتاز 👏":res.sc>=60?"ناجح ✓":"لسه شوية، كمّل مراجعة"}</h2></div>
+      <div class="box"><div class="lv">${["h","l","g","w"].map(s=>`<div class="lvr" style="grid-template-columns:110px 1fr 48px"><b style="font-family:inherit;font-size:15px">${SEC[s]}</b><div class="bar"><i style="width:${res.p[s]}%"></i></div><small>${res.p[s]}%</small></div>`).join("")}</div></div>
+      ${res.wrong.length?`<h2>اللي غلطت فيه</h2><div class="words">${res.wrong.map(w=>`<div class="wr" style="grid-template-columns:1fr"><div><div class="d">${H(w.q)}</div><div class="a">إجابتك: ${H(w.you||"—")} · الصح: <b>${H(w.ok)}</b></div></div></div>`).join("")}</div>`:""}`;return}
+    const head=`<div class="top"><button class="back" data-go="exams">خروج</button><h2 style="font-size:15px;color:var(--soft)">${SEC[it.s]} · ${X.i+1} / ${X.q.length}</h2></div><div class="prog"><i style="width:${Math.round(100*X.i/X.q.length)}%"></i></div>`;
+    if(it.s==="h"){app.innerHTML=head+`<div class="card" style="min-height:220px"><button class="spk" id="xplay" style="font-size:20px;min-height:56px">🔊 ${X.plays[X.i]?"اسمع تاني":"اسمع"}</button><span class="muted">${2-(X.plays[X.i]||0)} مرة فاضلة</span><div class="word" style="font-size:22px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
+      if(!X.plays[X.i]){setTimeout(()=>{const b=$("xplay");if(b)b.click()},300)}}
+    else if(it.s==="l")app.innerHTML=head+`<div class="box" dir="ltr" style="white-space:pre-line;text-align:left;line-height:1.7">${H(it.text)}</div><div class="card" style="min-height:120px"><div class="word" style="font-size:21px">${H(it.st)}</div></div><div class="modes" style="margin-top:12px"><button data-xa="1">✓ richtig</button><button data-xa="0">✗ falsch</button></div>`;
+    else if(it.s==="g")app.innerHTML=head+`<div class="card" style="min-height:160px"><div class="word" style="font-size:24px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
+    else app.innerHTML=head+`<div class="box" dir="ltr" style="text-align:left;line-height:1.7">${H(it.text)}</div><div style="display:grid;gap:10px">${it.fields.map((f,k)=>`<label style="display:grid;gap:4px"><span dir="ltr" style="text-align:left;font-weight:600">${H(f.l)}</span><input data-xf="${k}" dir="ltr" autocomplete="off" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)"></label>`).join("")}</div><button class="flip" id="xw">سلّم</button>`;
   }else if(v==="settings"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>⚙️ إعدادات</h2></div>
     <div class="box"><h2>لينك الاستعادة</h2><p class="muted">ده اللي بيرجّعلك تقدمك على أي موبايل. احفظه.</p><button class="flip" id="copy" style="margin:0">انسخ اللينك</button></div>
@@ -291,6 +327,10 @@ app.addEventListener("click",async e=>{
     if(t.dataset.mode==="ten"&&ST.set.lang==="de"){const gi=DATA.grammar.findIndex((_,i)=>!ST.gseen.includes(i));if(gi>=0)return go("gram",{gi,next:1})}return go("study")}
   if(t.dataset.gram!=null)return go("gram",{gi:+t.dataset.gram,from:state.v==="bdeck"?state.deck:null});
   if(t.dataset.lv){state.lv=t.dataset.lv;return render()}
+  if(t.dataset.exam)return startExam(t.dataset.exam);
+  if(t.id==="xplay"){const X=examRun;if((X.plays[X.i]||0)>=2)return toast("خلصت مرات الاستماع");X.plays[X.i]=(X.plays[X.i]||0)+1;say(X.q[X.i].au,"de");const s2=t.nextElementSibling;if(s2)s2.textContent=(2-X.plays[X.i])+" مرة فاضلة";t.textContent="🔊 اسمع تاني";return}
+  if(t.dataset.xa!=null){const X=examRun;X.ans[X.i]=+t.dataset.xa;X.i++;try{speechSynthesis.cancel()}catch(e){}return render()}
+  if(t.id==="xw"){const X=examRun;X.ans[X.i]=[...app.querySelectorAll("[data-xf]")].map(i=>i.value);X.i++;return render()}
   if(t.dataset.bdeck)return go("bdeck",{deck:t.dataset.bdeck});
   if(t.dataset.dsess){sess=buildSession(ST.set.lang,"ten",t.dataset.dsess);if(!sess.q.length)return toast("مفيش كروت مستنية في الفصل ده دلوقتي");return go("study")}
   if(t.dataset.bsay!=null){const d=DECKS[ST.set.lang].find(x=>x.id===state.deck),w=d.w[+t.dataset.bsay];say(w[0],d.lang);if(d.lang==="de"&&w[3])setTimeout(()=>say(w[3],"de"),1600);return}
