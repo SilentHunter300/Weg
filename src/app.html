@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weg</title>
+<meta name="theme-color" content="#14161F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EC,#0F1117);--card:light-dark(#FFFFFF,#191C26);--ink:light-dark(#14161F,#EEF0F6);--soft:light-dark(#6B6F7D,#9AA0B2);--line:light-dark(#E6E1D6,#2A2E3B);
+ --de:#F2B705;--deS:light-dark(#FFF4CC,#3A3117);--en:#2BB3A3;--enS:light-dark(#D6F4F0,#14332F);--acc:var(--de);--accS:var(--deS);--ok:#3FA36B;--bad:#E05A4F}
+body.en{--acc:var(--en);--accS:var(--enS)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:48px;padding:6px 14px}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:#14161F;color:#fff;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-family:Lalezar,sans-serif;font-weight:400;font-size:40px;letter-spacing:1px;direction:ltr}
+header h1 b{color:var(--acc);font-weight:400}
+header small{opacity:.7;font-size:13px}
+main{max-width:560px;margin:0 auto;padding:16px 16px 90px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;border-radius:999px;min-height:44px;font-weight:700;background:transparent}
+.tabs button.on{background:var(--acc);color:#14161F}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.big{font-size:44px;font-family:Lalezar,sans-serif;line-height:1;color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes button{min-height:96px;border-radius:20px;display:grid;gap:2px;place-content:center;text-align:center;font-weight:700;font-size:18px}
+.modes button small{font-weight:400;color:var(--soft);font-size:13px}
+.modes button.main{background:var(--acc);color:#14161F;border-color:transparent}.modes button.main small{color:#14161F;opacity:.75}
+.modes button[disabled]{opacity:.45}
+h2{margin:0 0 10px;font-size:19px}
+.lv{display:grid;gap:8px}
+.lvr{display:grid;grid-template-columns:52px 1fr 48px;gap:10px;align-items:center}
+.lvr b{font-family:Lalezar,sans-serif;font-weight:400;font-size:20px;direction:ltr}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.lvr small{color:var(--soft);text-align:left;direction:ltr}
+.soon{color:var(--soft);font-size:13px}
+.ch{display:grid;gap:8px}
+.ch button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:start;gap:8px;border-radius:18px}
+.ch button span{color:var(--soft);font-size:13px}
+.ch button .tde{direction:ltr;display:block;color:var(--soft);font-size:13px;text-align:right}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top h2{margin:0;flex:1}
+.back{min-height:40px;border-radius:999px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 18px;min-height:300px;display:grid;align-content:center;gap:12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.word{font-size:34px;font-weight:700;direction:ltr;line-height:1.3}
+.art{font-size:16px;color:var(--soft);direction:ltr}
+.mean{font-size:26px;font-weight:700}
+.en2{color:var(--soft);direction:ltr}
+.ex{background:var(--accS);border-radius:16px;padding:12px;display:grid;gap:4px}
+.ex .d{direction:ltr;font-weight:600}
+.spk{border-radius:999px;min-height:40px;padding:4px 14px;justify-self:center}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rate button{min-height:62px;display:grid;place-content:center;gap:2px;font-weight:700}.rate small{font-weight:400;color:var(--soft);font-size:12px}
+.rate .r0{border-color:var(--bad)}.rate .r3{border-color:var(--ok)}
+.flip{width:100%;margin-top:12px;min-height:60px;background:var(--acc);color:#14161F;border:0;font-weight:700;font-size:19px;border-radius:20px}
+.prog{height:6px;background:var(--line);border-radius:99px;margin:0 0 14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.tag{display:inline-block;background:var(--accS);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--ink)}
+.words{display:grid;gap:6px}
+.wr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.wr .d{direction:ltr;font-weight:700;text-align:left}.wr .a{color:var(--soft);font-size:15px}
+.wr button{min-height:36px;padding:2px 10px;border-radius:999px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}.dot.l1{background:var(--acc);opacity:.5}.dot.l2{background:var(--acc)}.dot.l3{background:var(--ok)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14161F;color:#fff;padding:10px 16px;border-radius:999px;z-index:9;font-size:15px}
+.done{text-align:center}.done .big{font-size:64px}
+.muted{color:var(--soft);font-size:14px}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:36px}
+</style>
+</head>
+<body>
+<header><div><h1>W<b>e</b>g</h1><small id="sync">بيحمّل…</small></div><div id="hdr" class="muted" style="color:#fff;opacity:.75;text-align:left"></div></header>
+<main id="app"></main>
+<script>
+const DATA=__DATA__;
+const SB_URL="https://uvbthggvexytwrmagagg.supabase.co",SB_KEY="__KEY__";
+const $=id=>document.getElementById(id),app=$("app");
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const H=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- الكروت ---------- */
+// كل كلمة ليها كارتين: تعرّف (ألماني ← عربي) وإنتاج (عربي ← ألماني). الإنتاج بيتفتح لما التعرّف يثبت.
+const CARDS={},DECKS={de:[],en:[]};
+DATA.de.forEach(dk=>{DECKS.de.push(dk);dk.lang="de";dk.lvl="A1";dk.w.forEach((w,i)=>{CARDS[dk.id+"-"+i]={dk,i,w,lang:"de"}})});
+DATA.en.forEach(dk=>{DECKS.en.push(dk);dk.lang="en";dk.w.forEach((w,i)=>{CARDS[dk.id+"-"+i]={dk,i,w,lang:"en"}})});
+const LEVELS={de:["A1","A2","B1"],en:["A1","A2","B1","B2","C1","C2"]};
+
+/* ---------- الحالة ---------- */
+let ROOM=(location.hash||"").slice(1)||LS.get("w_room");
+if(!/^[A-Za-z0-9]{16,40}$/.test(ROOM||"")){ROOM=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[b%56]).join("")}
+LS.set("w_room",ROOM);if(location.hash.slice(1)!==ROOM)history.replaceState(null,"","#"+ROOM);
+let ST={c:{},set:{lang:"de",focus:{}},u:0};
+try{const s=JSON.parse(LS.get("w_state")||"null");if(s&&s.c)ST=Object.assign(ST,s)}catch(e){}
+ST.set=Object.assign({lang:"de",focus:{}},ST.set||{});
+let state={v:"home"},sess=null;
+const save=()=>{ST.u=Date.now();LS.set("w_state",JSON.stringify(ST));clearTimeout(save.t);save.t=setTimeout(push,2500)};
+
+/* ---------- المزامنة (نسخة على Supabase عشان التقدم ميضيعش) ---------- */
+async function rpc(fn,body){const r=await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+function setSync(t){$("sync").textContent=t}
+async function push(){try{await rpc("w_put",{p_room:ROOM,p_key:"state",p_value:ST});setSync("متزامن ✓")}catch(e){setSync("من غير نت · محفوظ على الموبايل")}}
+function merge(remote){if(!remote||!remote.c)return false;let ch=false;
+  for(const [k,v] of Object.entries(remote.c)){const l=ST.c[k];if(!l||(v.u||0)>(l.u||0)){ST.c[k]=v;ch=true}}
+  if((remote.u||0)>(ST.u||0)&&remote.set){ST.set=Object.assign(ST.set,remote.set);ch=true}return ch}
+async function pull(){try{const rows=await rpc("w_get",{p_room:ROOM});const r=(rows||[]).find(x=>x.key==="state");if(r&&merge(r.value)){LS.set("w_state",JSON.stringify(ST));render()}setSync("متزامن ✓");if(!r)push()}catch(e){setSync("من غير نت · محفوظ على الموبايل")}}
+
+/* ---------- الجدولة (شبه Anki) ---------- */
+const rec=id=>ST.c[id];
+const isNew=id=>!ST.c[id];
+const due=id=>{const r=ST.c[id];return r&&r.d<=today()};
+const known=id=>{const r=ST.c[id];return r&&r.iv>=7};
+function ivPreview(id,g){const r=ST.c[id];if(!r)return g===0?"دلوقتي":g===1?"بكرة":g===2?"بكرة":"4 أيام";
+  const n=nextIv(r,g);return g===0?"دلوقتي":n<1.5?"بكرة":n<30?Math.round(n)+" يوم":Math.round(n/30)+" شهر"}
+function nextIv(r,g){const iv=r.iv||0,ef=r.ef||2.5;if(g===0)return 1;if(!iv)return g===3?4:1;if(g===1)return Math.max(1,iv*1.2);if(g===2)return Math.max(iv+1,iv*ef);return Math.max(iv+2,iv*ef*1.3)}
+function grade(id,g){const r=ST.c[id]||{iv:0,ef:2.5,n:0,l:0};
+  if(g===0){r.l=(r.l||0)+(r.iv?1:0);r.ef=Math.max(1.3,(r.ef||2.5)-.2);r.iv=0;r.d=today()}
+  else{r.iv=nextIv(r,g);r.ef=Math.max(1.3,(r.ef||2.5)+(g===1?-.15:g===3?.15:0));r.d=today()+Math.round(r.iv)}
+  r.n=(r.n||0)+1;r.u=Date.now();ST.c[id]=r;save()}
+function knowIt(id){ST.c[id]={iv:30,ef:2.6,n:1,l:0,d:today()+30,u:Date.now()};save()}
+
+/* إنتاج: كارت "r:" بيتفتح لما التعرّف يوصل 3 أيام */
+const revId=id=>"r:"+id,baseId=id=>id.startsWith("r:")?id.slice(2):id;
+function pool(lang){const ids=Object.keys(CARDS).filter(k=>CARDS[k].lang===lang);const out=[];ids.forEach(k=>{out.push(k);const r=ST.c[k];if(r&&r.iv>=3)out.push(revId(k))});return out}
+function buildSession(lang,mode){
+  const N=mode==="quick"?10:30,NEW=mode==="quick"?6:15,p=pool(lang);
+  const dueL=p.filter(k=>due(k)).sort((a,b)=>(ST.c[a].d-ST.c[b].d)||Math.random()-.5);
+  const focus=ST.set.focus[lang];
+  let news=p.filter(k=>isNew(k));
+  const order=k=>{const c=CARDS[baseId(k)],di=DECKS[lang].indexOf(c.dk);return (focus&&c.dk.id===focus?-1000:0)+di*100+c.i+(k.startsWith("r:")?50:0)};
+  news.sort((a,b)=>order(a)-order(b));
+  const q=dueL.slice(0,N);q.push(...news.slice(0,Math.min(NEW,N-q.length)));
+  return {lang,mode,q,i:0,flip:false,done:0,again:new Set(),total:q.length}}
+
+/* ---------- النطق ---------- */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function say(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,"").replace(/\s\/\s/g,", "));u.lang=lang==="de"?"de-DE":"en-GB";
+  const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="de"?"de":"en-g"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=lang==="de"?.9:1;speechSynthesis.speak(u)}catch(e){toast("النطق مش متاح على الجهاز ده")}}
+const hasVoice=lang=>voices.some(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));
+
+/* ---------- الإحصائيات ---------- */
+function deckStats(dk){let k=0,s=0;dk.w.forEach((_,i)=>{const id=dk.id+"-"+i;if(known(id))k++;if(!isNew(id))s++});return {k,s,n:dk.w.length}}
+function langStats(lang){const p=pool(lang);return {due:p.filter(due).length,neu:Object.keys(CARDS).filter(k=>CARDS[k].lang===lang&&isNew(k)).length}}
+function lvlPct(lang,lvl){const dks=DECKS[lang].filter(d=>d.lvl===lvl);if(!dks.length)return null;let k=0,n=0;dks.forEach(d=>{const s=deckStats(d);k+=s.k;n+=s.n});return {k,n,p:Math.round(100*k/n)}}
+
+/* ---------- الشاشات ---------- */
+function render(){
+  const lang=ST.set.lang;document.body.classList.toggle("en",lang==="en");
+  const v=state.v;
+  if(v==="home"){
+    const s=langStats(lang),L=lang==="de"?"ألماني":"إنجليزي";
+    $("hdr").textContent=lang==="de"?"Deutsch":"English";
+    app.innerHTML=`<div class="tabs"><button data-lang="de" class="${lang==="de"?"on":""}">🇩🇪 ألماني</button><button data-lang="en" class="${lang==="en"?"on":""}">🇬🇧 إنجليزي</button></div>
+    <div class="box"><div class="row"><div><div class="big">${s.due}</div><div class="muted">مستني مراجعة</div></div><div style="text-align:left"><div class="big" style="color:var(--soft)">${s.neu}</div><div class="muted">كلمة جديدة</div></div></div></div>
+    <h2>معاك قد إيه؟</h2>
+    <div class="modes"><button class="main" data-mode="quick">⚡ دقيقتين<small>10 كروت</small></button><button data-mode="ten">☕ 10 دقايق<small>30 كارت</small></button>
+      <button disabled>🎧 مواصلات<small>المرحلة 2</small></button><button disabled>📖 قاعد بالكتاب<small>المرحلة 3</small></button></div>
+    ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${lang==="de"?"Deutsch":"English"}.</p>`:""}
+    <div class="box" style="margin-top:14px"><h2>وصلت لفين</h2><div class="lv">${LEVELS[lang].map(l=>{const x=lvlPct(lang,l);return x?`<div class="lvr"><b>${l}</b><div class="bar"><i style="width:${x.p}%"></i></div><small>${x.p}%</small></div>`:`<div class="lvr"><b>${l}</b><span class="soon">قريب</span><small></small></div>`}).join("")}</div>
+      <p class="muted" style="margin:10px 0 0">الكلمة بتتحسب "عارفها" لما متحتاجش تراجعها قبل أسبوع.</p></div>
+    <h2>${lang==="de"?"الفصول":"المستويات"}</h2>
+    <div class="ch">${DECKS[lang].map(d=>{const st=deckStats(d);return `<button data-deck="${d.id}"><div>${lang==="de"?`<b>${H(d.t)}</b><span class="tde">${H(d.tde)}</span>`:`<b>${H(d.t)}</b>`}</div><span>${st.k}/${st.n}${ST.set.focus[lang]===d.id?" · 🎯":""}</span></button>`}).join("")}</div>
+    <p class="muted">لينك الاستعادة (احفظه): <button class="link" id="copy">انسخ اللينك</button></p>`;
+  }else if(v==="deck"){
+    const d=DECKS[lang].find(x=>x.id===state.deck);
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>${H(d.t)}</h2></div>
+    <button class="flip" id="focus" style="margin:0 0 12px">${ST.set.focus[lang]===d.id?"🎯 الكلمات الجديدة جاية من هنا":"🎯 خلّي الكلمات الجديدة من هنا"}</button>
+    <div class="words">${d.w.map((w,i)=>{const id=d.id+"-"+i,r=ST.c[id],lv=!r?"":r.iv>=7?"l3":r.iv>=2?"l2":"l1";return `<div class="wr"><span class="dot ${lv}"></span><div><div class="d">${H(w[0])}</div><div class="a">${H(w[1])}</div></div><button data-say="${i}" aria-label="انطق">🔊</button></div>`}).join("")}</div>
+    <p class="muted">⚪ لسه · 🟡 بتتعلمها · 🟢 عارفها</p>`;
+  }else if(v==="study"){
+    const s=sess;if(!s)return go("home");
+    if(s.i>=s.q.length){
+      app.innerHTML=`<div class="done box"><div class="big">✓</div><h2>خلصت ${s.done} كارت</h2><p class="muted">${langStats(lang).due?"لسه فيه مراجعة لو عايز تكمل.":"مفيش مراجعة تانية النهارده."}</p>
+      <div class="modes" style="margin-top:12px"><button class="main" data-mode="quick">⚡ كمان دقيقتين</button><button data-go="home">الرئيسية</button></div></div>`;return}
+    const id=s.q[s.i],rev=id.startsWith("r:"),c=CARDS[baseId(id)],w=c.w,de=c.lang==="de";
+    const front=rev?`<div class="mean">${H(w[1])}</div><div class="muted">${de?"قولها بالألماني":"say it in English"}</div>`:`<div class="word">${H(w[0])}</div><button class="spk" data-sayw="1">🔊</button>`;
+    const back=de?`<div class="word" style="font-size:28px">${H(w[0])}</div><div class="mean">${H(w[1])}</div><div class="en2">${H(w[2])}</div><div class="ex"><div class="d">${H(w[3])}</div><div>${H(w[4])}</div><button class="spk" data-sayx="1">🔊 الجملة</button></div>`
+      :`<div class="word" style="font-size:28px">${H(w[0])}</div><div class="mean">${H(w[1])}</div><div class="ex"><div class="d">${H(w[2])}</div><button class="spk" data-sayx="1">🔊 الجملة</button></div>`;
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">إنهاء</button><h2 style="font-size:15px;color:var(--soft)">${s.i+1} / ${s.q.length} · <span class="tag">${isNew(id)?"جديدة":rev?"إنتاج":"مراجعة"}</span></h2></div>
+    <div class="prog"><i style="width:${Math.round(100*s.i/s.q.length)}%"></i></div>
+    <div class="card">${front}${s.flip?`<hr style="border:0;border-top:1px dashed var(--line);width:100%">${rev?back:back.replace(/^<div class="word"[^>]*>.*?<\/div>/,"")}`:""}</div>
+    ${s.flip?`<div class="rate">${["تاني","صعبة","تمام","سهلة"].map((t,g)=>`<button class="r${g}" data-g="${g}">${t}<small>${ivPreview(id,g)}</small></button>`).join("")}</div>
+      ${isNew(id)&&!rev?`<button class="link" id="know" style="width:100%">عارفها خلاص، متجيبهاش تاني</button>`:""}`
+      :`<button class="flip" id="flip">اقلب</button>`}`;
+    if(!s.flip&&!rev&&!s.spoken){s.spoken=true;setTimeout(()=>say(w[0],c.lang),150)}
+  }
+}
+function go(v,extra){state=Object.assign({v},extra||{});render();window.scrollTo(0,0)}
+
+app.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.lang){ST.set.lang=t.dataset.lang;save();return render()}
+  if(t.dataset.go)return go(t.dataset.go);
+  if(t.dataset.deck)return go("deck",{deck:t.dataset.deck});
+  if(t.dataset.mode){sess=buildSession(ST.set.lang,t.dataset.mode);if(!sess.q.length)return toast("مفيش كروت دلوقتي، جرب فصل تاني");return go("study")}
+  if(t.id==="focus"){const l=ST.set.lang;ST.set.focus[l]=ST.set.focus[l]===state.deck?null:state.deck;save();return render()}
+  if(t.dataset.say!=null){const d=DECKS[ST.set.lang].find(x=>x.id===state.deck);return say(d.w[+t.dataset.say][0],d.lang)}
+  if(t.id==="copy"){const u=location.origin+location.pathname+"#"+ROOM;try{await navigator.clipboard.writeText(u);toast("اتنسخ، احفظه في مكان أمان")}catch(x){prompt("انسخ اللينك ده:",u)}return}
+  const s=sess;if(!s)return;
+  const id=s.q[s.i],c=id&&CARDS[baseId(id)];
+  if(t.dataset.sayw)return say(c.w[0],c.lang);
+  if(t.dataset.sayx)return say(c.lang==="de"?c.w[3]:c.w[2],c.lang);
+  if(t.id==="flip"){s.flip=true;render();if(id.startsWith("r:"))say(c.w[0],c.lang);return}
+  if(t.id==="know"){knowIt(id);s.done++;s.i++;s.flip=false;s.spoken=false;return render()}
+  if(t.dataset.g!=null){const g=+t.dataset.g;grade(id,g);s.done++;if(g===0&&!s.again.has(id)){s.again.add(id);s.q.push(id)}s.i++;s.flip=false;s.spoken=false;return render()}
+});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){pull();if(state.v!=="study")render()}else push()});
+render();pull();
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)location.reload()})}
+</script>
+</body>
+</html>
