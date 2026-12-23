@@ -250,6 +250,8 @@ function render(){
       <input id="aa" placeholder="المعنى بالعربي" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">
       <input id="ax" dir="ltr" placeholder="جملة مثال (اختياري)" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">
       <button class="flip" id="addgo" style="margin:0">ضيف</button>
+      <details><summary class="muted">📋 ضيف كذا كلمة مرة واحدة</summary><p class="muted">كل سطر كلمة: الكلمة = المعنى = جملة (الجملة اختيارية). مثال:<br><span dir="ltr">der Stuhl, -¨e = الكرسي = Der Stuhl ist neu.</span></p>
+      <textarea id="bulk" dir="ltr" rows="6" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)"></textarea><button id="bulkgo" style="width:100%;margin-top:8px">ضيف الكل</button></details>
       <p class="muted" style="margin:0">كلماتك بتتحفظ في نسختك بس، ومش بتظهر لحد تاني. ينفع تنقل فيها كلمات من كتاب Netzwerk.</p></div>
     <h2>كلماتي (${(ST.own||[]).length})</h2><div class="words">${(ST.own||[]).slice().reverse().map(o=>`<div class="wr"><span>${o.lang==="de"?"🇩🇪":"🇬🇧"}</span><div><div class="d">${H(o.d)}</div><div class="a">${H(o.a)}</div></div><button data-odel="${o.id}">✕</button></div>`).join("")||`<p class="muted">لسه مفيش.</p>`}</div>`;
   }else if(v==="book"){
@@ -288,6 +290,7 @@ function render(){
   }else if(v==="settings"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>⚙️ إعدادات</h2></div>
     <div class="box"><h2>لينك الاستعادة</h2><p class="muted">ده اللي بيرجّعلك تقدمك على أي موبايل. احفظه.</p><button class="flip" id="copy" style="margin:0">انسخ اللينك</button></div>
+    <div class="box"><h2>نسخة احتياطية</h2><p class="muted">ملف فيه كل تقدمك وكلماتك. احفظه على الموبايل أو الدرايف.</p><div class="modes"><button id="exp">⬇️ نزّل النسخة</button><button id="imp">⬆️ رجّع من ملف</button></div><input type="file" id="impf" accept=".json,application/json" hidden></div>
     <div class="box"><h2>ابدأ من الأول</h2><p class="muted">بيمسح التقدم في كل الكروت (ألماني وإنجليزي) على كل الأجهزة. كلماتك اللي ضفتها بتفضل.</p><button id="reset" style="width:100%;border-color:var(--bad);color:var(--bad)">امسح التقدم</button></div>`;
   }else if(v==="listen"){
     const L=listenQ();const it=L.q[L.i]||null;
@@ -339,9 +342,15 @@ app.addEventListener("click",async e=>{
   if(t.dataset.gx!=null)return say(DATA.grammar[state.gi].ex[+t.dataset.gx][0],"de");
   if(t.id==="gramok"){if(!ST.gseen.includes(state.gi)){ST.gseen.push(state.gi);save()}if(state.from)return go("bdeck",{deck:state.from});return go(state.next?"study":"grammar")}
   if(t.dataset.alang){state.al=t.dataset.alang;return render()}
+  if(t.id==="bulkgo"){const lines=($("bulk").value||"").split(/\n/).map(x=>x.trim()).filter(Boolean);let n=0;const l=state.al||ST.set.lang,have=new Set(ST.own.map(o=>o.lang+"|"+o.d.toLowerCase()));
+    lines.forEach((ln,i)=>{const p=ln.split(/\s*[=\t]\s*/);if(p.length<2||!p[0]||!p[1])return;if(have.has(l+"|"+p[0].toLowerCase()))return;have.add(l+"|"+p[0].toLowerCase());ST.own.push({id:Date.now().toString(36)+i,lang:l,d:p[0].slice(0,120),a:p[1].slice(0,120),x:(p[2]||"").slice(0,240)});n++});
+    buildCards();save();toast(n?`اتضاف ${n} كلمة ✓`:"مفيش سطور مظبوطة");return render()}
   if(t.id==="addgo"){const d=($("ad").value||"").trim(),a=($("aa").value||"").trim(),x=($("ax").value||"").trim();if(!d||!a)return toast("اكتب الكلمة ومعناها");
     ST.own.push({id:Date.now().toString(36),lang:state.al||ST.set.lang,d:d.slice(0,120),a:a.slice(0,120),x:x.slice(0,240)});buildCards();save();toast("اتضافت ✓");return render()}
   if(t.dataset.odel){ST.own=ST.own.filter(o=>o.id!==t.dataset.odel);delete ST.c["own-"+t.dataset.odel];buildCards();save();return render()}
+  if(t.id==="exp"){const b=new Blob([JSON.stringify({app:"weg",v:1,at:Date.now(),state:ST},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="weg-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();return toast("اتنزلت النسخة")}
+  if(t.id==="imp"){const f=$("impf");f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());if(j.app!=="weg"||!j.state||!j.state.c)throw 0;if(!confirm("هترجع التقدم من الملف ده مكان اللي موجود. متأكد؟"))return;
+      ST=Object.assign({c:{},set:{lang:"de",focus:{}},own:[],gseen:[],exams:[]},j.state);ST.reset=Date.now();buildCards();save();push();rpc("w_put",{p_room:ROOM,p_key:"reset",p_value:{at:ST.reset-1}}).catch(()=>{});toast("رجعت النسخة ✓");go("home")}catch(e){toast("الملف ده مش نسخة Weg")}};f.click();return}
   if(t.id==="reset"){if(!confirm("هيتمسح كل التقدم على كل الأجهزة. متأكد؟"))return;ST.c={};ST.reset=Date.now();ST.gseen=[];save();push();rpc("w_put",{p_room:ROOM,p_key:"reset",p_value:{at:ST.reset}}).catch(()=>{});toast("بدأنا من الأول");return go("home")}
   if(t.id==="lplay"){const L=listenQ();L.on=!L.on;if(L.on)listenLoop();else{L.tok++;try{speechSynthesis.cancel()}catch(e){}}return render()}
   if(t.id==="lnext"||t.id==="lprev"){const L=listenQ();L.i=(L.i+(t.id==="lnext"?1:-1)+L.q.length)%L.q.length;try{speechSynthesis.cancel()}catch(e){}if(L.on){L.tok++;listenLoop()}else render();return}
