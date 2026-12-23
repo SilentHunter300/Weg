@@ -10,9 +10,10 @@ from content_de_a1x import DE_A1X
 from content_de_a1y import DE_A1Y
 import re as _re
 for d in DE_A1X+DE_A1Y: d['lvl']='A1'
-_key=lambda x:_re.sub(r',.*$','',x.lower()).replace('der ','').replace('die ','').replace('das ','').strip()
-_seen=set()
-for d in DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_B1:
+# الديكات القديمة متتغيرش أبداً (عشان أرقام الكروت). الكلمات الجديدة بس هي اللي بتتشال لو متكررة.
+_key=lambda x:_re.sub(r',.*$','',x.lower()).strip()
+_seen={_key(w[0]) for d in DE_A1+DE_A2+DE_B1 for w in d['w']}
+for d in DE_A1X+DE_A1Y:
     d['w']=[w for w in d['w'] if not (_key(w[0]) in _seen or _seen.add(_key(w[0])))]
 WORK_DE['lvl']='job'
 for d in DE_A1: d['lvl']='A1'
