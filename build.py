@@ -8,12 +8,15 @@ from content_en_more import EN_LOW, EN_C2_MORE
 from content_exams import EXAMS
 from content_de_a1x import DE_A1X
 from content_de_a1y import DE_A1Y
+from content_de_a2x import DE_A2X
+from content_drills import DRILLS
 import re as _re
 for d in DE_A1X+DE_A1Y: d['lvl']='A1'
+for d in DE_A2X: d['lvl']='A2'
 # الديكات القديمة متتغيرش أبداً (عشان أرقام الكروت). الكلمات الجديدة بس هي اللي بتتشال لو متكررة.
 _key=lambda x:_re.sub(r',.*$','',x.lower()).strip()
 _seen={_key(w[0]) for d in DE_A1+DE_A2+DE_B1 for w in d['w']}
-for d in DE_A1X+DE_A1Y:
+for d in DE_A1X+DE_A1Y+DE_A2X:
     d['w']=[w for w in d['w'] if not (_key(w[0]) in _seen or _seen.add(_key(w[0])))]
 WORK_DE['lvl']='job'
 for d in DE_A1: d['lvl']='A1'
@@ -23,6 +26,6 @@ for g in GRAMMAR_DE: g['lvl']='A1'
 for d in EN:
     if d['id']=='enC2': d['w']=d['w']+[x for x in EN_C2_MORE]
 key=open('src/anon_key.txt').read().strip()
-h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_B1+[WORK_DE],"en":EN_LOW+EN,"grammar":GRAMMAR_DE+GRAMMAR_A2+GRAMMAR_B1,"exams":EXAMS},ensure_ascii=False)).replace('__KEY__',key)
+h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_A2X+DE_B1+[WORK_DE],"en":EN_LOW+EN,"grammar":GRAMMAR_DE+GRAMMAR_A2+GRAMMAR_B1,"exams":EXAMS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
 open('index.html','w',encoding='utf8').write(h)
-print(len(h), [sum(len(d['w']) for d in L) for L in (DE_A1+DE_A1X+DE_A1Y,DE_A2,DE_B1)], sum(len(d['w']) for d in EN_LOW+EN))
+print(len(h), [sum(len(d['w']) for d in L) for L in (DE_A1+DE_A1X+DE_A1Y,DE_A2+DE_A2X,DE_B1)], sum(len(d['w']) for d in EN_LOW+EN))

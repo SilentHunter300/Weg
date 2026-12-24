@@ -153,6 +153,11 @@ function say(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesis
   const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="de"?"de":"en-g"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=lang==="de"?.9:1;speechSynthesis.speak(u)}catch(e){toast("النطق مش متاح على الجهاز ده")}}
 const hasVoice=lang=>voices.some(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));
 
+/* ---------- ✏️ تمارين الجرامر ---------- */
+let drillRun=null;
+function startDrill(gi){const g=DATA.grammar[gi],src=DATA.drills[g.t]||[];
+  drillRun={gi,t:g.t,i:0,ok:0,ans:null,q:shuf(src).map(([s,o,a,why])=>{const ord=shuf(o.map((_,k)=>k));return {s,o:ord.map(k=>o[k]),a:ord.indexOf(a),why}})};go("drill")}
+
 /* ---------- 🎯 الاختبار ---------- */
 const SEC={h:"🎧 Hören",l:"📄 Lesen",g:"🧩 Wortschatz",w:"✍️ Schreiben"};let examRun=null;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -242,6 +247,7 @@ function render(){
     app.innerHTML=`<div class="top"><button class="back" ${state.from?`data-bdeck="${state.from}"`:`data-go="${state.next?"study":"grammar"}"`}>${state.next?"تخطّي":"رجوع"}</button><h2>📘 ${H(g.t)}</h2></div>
     <div class="box"><p style="white-space:pre-line;line-height:1.9;margin:0">${H(g.r)}</p></div>
     <div class="words">${g.ex.map((x,i)=>`<div class="wr"><span></span><div><div class="d">${H(x[0])}</div><div class="a">${H(x[1])}</div></div><button data-gx="${i}">🔊</button></div>`).join("")}</div>
+    ${DATA.drills[g.t]?`<button class="flip" id="drill" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">✏️ اتمرن عليها (${DATA.drills[g.t].length})</button>`:""}
     <button class="flip" id="gramok">${state.next?"فهمت، يلا الكروت":"فهمت"}</button>`;
   }else if(v==="add"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>✍️ ضيف كلمة</h2></div>
@@ -287,6 +293,13 @@ function render(){
     else if(it.s==="l")app.innerHTML=head+`<div class="box" dir="ltr" style="white-space:pre-line;text-align:left;line-height:1.7">${H(it.text)}</div><div class="card" style="min-height:120px"><div class="word" style="font-size:21px">${H(it.st)}</div></div><div class="modes" style="margin-top:12px"><button data-xa="1">✓ richtig</button><button data-xa="0">✗ falsch</button></div>`;
     else if(it.s==="g")app.innerHTML=head+`<div class="card" style="min-height:160px"><div class="word" style="font-size:24px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
     else app.innerHTML=head+`<div class="box" dir="ltr" style="text-align:left;line-height:1.7">${H(it.text)}</div><div style="display:grid;gap:10px">${it.fields.map((f,k)=>`<label style="display:grid;gap:4px"><span dir="ltr" style="text-align:left;font-weight:600">${H(f.l)}</span><input data-xf="${k}" dir="ltr" autocomplete="off" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)"></label>`).join("")}</div><button class="flip" id="xw">سلّم</button>`;
+  }else if(v==="drill"){
+    const D=drillRun,it=D.q[D.i];
+    if(!it){app.innerHTML=`<div class="top"><button class="back" id="drillback">رجوع</button><h2>✏️ ${H(D.t)}</h2></div><div class="box done"><div class="big">${D.ok}/${D.q.length}</div><h2>${D.ok===D.q.length?"كلها صح 👏":D.ok>=D.q.length*.6?"كويس ✓":"راجع القاعدة وجرّب تاني"}</h2></div><div class="modes"><button class="main" id="drillagain">تاني</button><button id="drillback">رجوع للقاعدة</button></div>`;return}
+    app.innerHTML=`<div class="top"><button class="back" id="drillback">رجوع</button><h2 style="font-size:15px;color:var(--soft)">✏️ ${H(D.t)} · ${D.i+1}/${D.q.length}</h2></div><div class="prog"><i style="width:${Math.round(100*D.i/D.q.length)}%"></i></div>
+    <div class="card" style="min-height:150px"><div class="word" style="font-size:24px">${H(it.s)}</div></div>
+    <div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-dr="${k}" dir="ltr" style="text-align:left;${D.ans!=null?(k===it.a?"border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))":k===D.ans?"border-color:var(--bad)":""):""}" ${D.ans!=null?"disabled":""}>${H(o)}</button>`).join("")}</div>
+    ${D.ans!=null?`<div class="box" style="margin-top:12px"><b>${D.ans===it.a?"✓ صح":"✗ الصح: "+H(it.o[it.a])}</b><p class="muted" style="margin:6px 0 0">${H(it.why)}</p></div><button class="flip" id="drillnext">التالي</button>`:""}`;
   }else if(v==="settings"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>⚙️ إعدادات</h2></div>
     <div class="box"><h2>لينك الاستعادة</h2><p class="muted">ده اللي بيرجّعلك تقدمك على أي موبايل. احفظه.</p><button class="flip" id="copy" style="margin:0">انسخ اللينك</button></div>
@@ -331,6 +344,11 @@ app.addEventListener("click",async e=>{
   if(t.dataset.gram!=null)return go("gram",{gi:+t.dataset.gram,from:state.v==="bdeck"?state.deck:null});
   if(t.dataset.lv){state.lv=t.dataset.lv;return render()}
   if(t.dataset.exam)return startExam(t.dataset.exam);
+  if(t.id==="drill")return startDrill(state.gi);
+  if(t.dataset.dr!=null){const D=drillRun;D.ans=+t.dataset.dr;if(D.ans===D.q[D.i].a)D.ok++;else{try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}return render()}
+  if(t.id==="drillnext"){drillRun.i++;drillRun.ans=null;return render()}
+  if(t.id==="drillagain")return startDrill(drillRun.gi);
+  if(t.id==="drillback")return go("gram",{gi:drillRun.gi});
   if(t.id==="xplay"){const X=examRun;if((X.plays[X.i]||0)>=2)return toast("خلصت مرات الاستماع");X.plays[X.i]=(X.plays[X.i]||0)+1;say(X.q[X.i].au,"de");const s2=t.nextElementSibling;if(s2)s2.textContent=(2-X.plays[X.i])+" مرة فاضلة";t.textContent="🔊 اسمع تاني";return}
   if(t.dataset.xa!=null){const X=examRun;X.ans[X.i]=+t.dataset.xa;X.i++;try{speechSynthesis.cancel()}catch(e){}return render()}
   if(t.id==="xw"){const X=examRun;X.ans[X.i]=[...app.querySelectorAll("[data-xf]")].map(i=>i.value);X.i++;return render()}
