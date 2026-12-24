@@ -87,13 +87,13 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 
 /* ---------- الكروت ---------- */
 // كل كلمة ليها كارتين: تعرّف (ألماني ← عربي) وإنتاج (عربي ← ألماني). الإنتاج بيتفتح لما التعرّف يثبت.
-let CARDS={},DECKS={de:[],en:[]};
+let CARDS={},DECKS={de:[],en:[],es:[]};const FIVE=l=>l!=="en",LOC={de:"de-DE",en:"en-GB",es:"es-ES",ar:"ar-EG"},LNAME={de:"ألماني",en:"إنجليزي",es:"إسباني"},LNATIVE={de:"Deutsch",en:"English",es:"Español"},LFLAG={de:"🇩🇪",en:"🇬🇧",es:"🇪🇸"};
 DATA.de.forEach(dk=>{dk.lang="de";dk.lvl=dk.lvl||"A1"});DATA.en.forEach(dk=>{dk.lang="en"});
-function buildCards(){CARDS={};DECKS={de:[...DATA.de],en:[...DATA.en]};
-  ["de","en"].forEach(l=>{const mine=(ST.own||[]).filter(o=>o.lang===l);if(mine.length)DECKS[l].push({id:"own"+l,lang:l,lvl:"own",t:"✍️ كلماتي",tde:"Meine Wörter",w:mine.map(o=>l==="de"?[o.d,o.a,"",o.x||"",o.xa||""]:[o.d,o.a,o.x||""]),own:mine})});
-  ["de","en"].forEach(l=>DECKS[l].forEach(dk=>dk.w.forEach((w,i)=>{const id=dk.own?"own-"+dk.own[i].id:dk.id+"-"+i;CARDS[id]={dk,i,w,lang:l,id}})))}
+function buildCards(){CARDS={};DECKS={de:[...DATA.de],en:[...DATA.en],es:[...(DATA.es||[])]};
+  ["de","en","es"].forEach(l=>{const mine=(ST.own||[]).filter(o=>o.lang===l);if(mine.length)DECKS[l].push({id:"own"+l,lang:l,lvl:"own",t:"✍️ كلماتي",tde:"Meine Wörter",w:mine.map(o=>FIVE(l)?[o.d,o.a,"",o.x||"",o.xa||""]:[o.d,o.a,o.x||""]),own:mine})});
+  ["de","en","es"].forEach(l=>DECKS[l].forEach(dk=>dk.w.forEach((w,i)=>{const id=dk.own?"own-"+dk.own[i].id:dk.id+"-"+i;CARDS[id]={dk,i,w,lang:l,id}})))}
 const cid=(dk,i)=>dk.own?"own-"+dk.own[i].id:dk.id+"-"+i;
-const LEVELS={de:["A1","A2","B1"],en:["A1","A2","B1","B2","C1","C2"]};
+const LEVELS={de:["A1","A2","B1"],en:["A1","A2","B1","B2","C1","C2"],es:["A1","A2"]};
 
 /* ---------- الحالة ---------- */
 let ROOM=(location.hash||"").slice(1)||LS.get("w_room");
@@ -150,8 +150,8 @@ function buildSession(lang,mode,deck){
 
 /* ---------- النطق ---------- */
 let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
-function say(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,"").replace(/\s\/\s/g,", "));u.lang=lang==="de"?"de-DE":"en-GB";
-  const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="de"?"de":"en-g"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=lang==="de"?.9:1;speechSynthesis.speak(u)}catch(e){toast("النطق مش متاح على الجهاز ده")}}
+function say(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,"").replace(/\s\/\s/g,", "));u.lang=LOC[lang]||"en-GB";
+  const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="en"?"en-g":lang))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=lang==="en"?1:.9;speechSynthesis.speak(u)}catch(e){toast("النطق مش متاح على الجهاز ده")}}
 const hasVoice=lang=>voices.some(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));
 
 /* ---------- ✏️ تمارين الجرامر ---------- */
@@ -163,7 +163,7 @@ function startDrill(gi){const g=DATA.grammar[gi],src=DATA.drills[g.t]||[];
   drillRun={gi,t:g.t,i:0,ok:0,ans:null,q:shuf(src).map(([s,o,a,why])=>{const ord=shuf(o.map((_,k)=>k));return {s,o:ord.map(k=>o[k]),a:ord.indexOf(a),why}})};go("drill")}
 
 /* ---------- 🎯 الاختبار ---------- */
-const SEC_DE={h:"🎧 Hören",l:"📄 Lesen",g:"🧩 Wortschatz",w:"✍️ Schreiben"},SEC_EN={h:"🎧 Listening",l:"📄 Reading",g:"🧩 Grammar",w:"✍️ Writing"};let examRun=null;const exLang=()=>examRun&&DATA.exams[examRun.lvl]&&DATA.exams[examRun.lvl].lang||"de";const SECf=()=>exLang()==="en"?SEC_EN:SEC_DE;
+const SEC_DE={h:"🎧 Hören",l:"📄 Lesen",g:"🧩 Wortschatz",w:"✍️ Schreiben"},SEC_EN={h:"🎧 Listening",l:"📄 Reading",g:"🧩 Grammar",w:"✍️ Writing"},SEC_ES={h:"🎧 Comprensión auditiva",l:"📄 Lectura",g:"🧩 Gramática",w:"✍️ Expresión escrita"};let examRun=null;const exLang=()=>examRun&&DATA.exams[examRun.lvl]&&DATA.exams[examRun.lvl].lang||"de";const SECf=()=>({en:SEC_EN,es:SEC_ES})[exLang()]||SEC_DE;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function startExam(l){const q=[];DATA.exams[l].parts.forEach(p=>{
   if(p.s==="h"||p.s==="g")shuf(p.items).forEach(it=>{const ord=shuf(it.o.map((o,k)=>k));q.push({s:p.s,au:it.au,q:it.q,o:ord.map(k=>it.o[k]),a:ord.indexOf(it.a)})});
@@ -181,13 +181,13 @@ function examScore(X){const tot={h:[0,0],l:[0,0],g:[0,0],w:[0,0]},wrong=[];
 /* ---------- 🎤 النطق ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const canListen=()=>!!SR;
 const norm=s=>String(s).toLowerCase().replace(/\(.*?\)/g," ").replace(/[.,!?;:'"«»…–-]/g," ").replace(/\s+/g," ").trim();
-function strip(s,lang){let t=norm(s);if(lang==="de")t=t.replace(/^(der|die|das|den|dem|ein|eine|sich|to)\s+/,"");else t=t.replace(/^(to|a|an|the)\s+/,"");return t}
+function strip(s,lang){let t=norm(s);if(lang==="de")t=t.replace(/^(der|die|das|den|dem|ein|eine|sich|to)\s+/,"");else if(lang==="es")t=t.replace(/^(el|la|los|las|un|una|unos|unas|se)\s+/,"");else t=t.replace(/^(to|a|an|the)\s+/,"");return t}
 function score(heard,target,lang){const a=strip(heard,lang),opts=target.split(/\s\/\s/).map(x=>strip(x,lang));
   const az=a.replace(/ /g,"");for(const b of opts){if(!b)continue;const bz=b.replace(/ /g,"");if(a===b||a.includes(b)||az.includes(bz)||b.includes(a)&&a.length>2)return true;
     const A=new Set(a.split(" ")),B=b.split(" ");const hit=B.filter(x=>A.has(x)).length;if(B.length>1&&hit/B.length>=.75)return true;
     if(B.length===1&&lev(a,b)<=Math.max(1,Math.floor(b.length/5)))return true}return false}
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-function listenOnce(lang){return new Promise((res,rej)=>{try{const r=new SR();r.lang=lang==="de"?"de-DE":"en-GB";r.interimResults=false;r.maxAlternatives=3;
+function listenOnce(lang){return new Promise((res,rej)=>{try{const r=new SR();r.lang=LOC[lang]||"en-GB";r.interimResults=false;r.maxAlternatives=3;
   r.onresult=e=>res([...e.results[0]].map(x=>x.transcript));r.onerror=e=>rej(e.error);r.onend=()=>res([]);r.start();toast("🎤 اتكلم دلوقتي…")}catch(e){rej(e)}})}
 async function micCheck(target,lang,out){try{const alts=await listenOnce(lang);if(!alts.length){toast("مسمعتش حاجة، جرب تاني");return null}
   const ok=alts.some(a=>score(a,target,lang));const msg=(ok?"✓ مظبوط: ":"✗ سمعت: ")+alts[0];if(out)out.textContent=msg;toast(msg);return ok}
@@ -200,14 +200,14 @@ function listenQ(){const lang=ST.set.lang;if(LQ&&LQ.lang===lang)return LQ;
   const f=ST.set.focus[lang],fresh=Object.keys(CARDS).filter(k=>CARDS[k].lang===lang&&isNew(k)&&(!f||CARDS[k].dk.id===f)).slice(0,10);
   LQ={lang,q:[...seen.slice(0,40),...fresh].map(k=>CARDS[k]),i:0,on:false,spd:LQ?LQ.spd:1,tok:0};return LQ}
 function speakP(text,lang,rate){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,"").replace(/\s\/\s/g,", "));
-  u.lang=lang==="de"?"de-DE":lang==="ar"?"ar-EG":"en-GB";const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="en"?"en-g":lang))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;
+  u.lang=LOC[lang]||"en-GB";const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="en"?"en-g":lang))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;
   u.rate=rate;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,15000)}catch(e){res()}})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function listenLoop(){const L=LQ,tok=++L.tok;
   try{if("wakeLock" in navigator)wake=await navigator.wakeLock.request("screen")}catch(e){}
   while(L.on&&tok===L.tok&&L.i<L.q.length){const c=L.q[L.i],sp=L.spd;render();
     await speakP(c.w[0],c.lang,.9*sp);if(!L.on||tok!==L.tok)break;await sleep(2200);
-    await speakP(c.lang==="de"?c.w[3]:c.w[2],c.lang,.9*sp);if(!L.on||tok!==L.tok)break;await sleep(2600);
+    await speakP(FIVE(c.lang)?c.w[3]:c.w[2],c.lang,.9*sp);if(!L.on||tok!==L.tok)break;await sleep(2600);
     if(hasVoice("ar")){await speakP(c.w[1],"ar",1);if(!L.on||tok!==L.tok)break}
     await sleep(1500);if(!L.on||tok!==L.tok)break;L.i++;if(L.i>=L.q.length){L.i=0}}
   try{wake&&wake.release()}catch(e){}}
@@ -222,22 +222,22 @@ function render(){
   const lang=ST.set.lang;document.body.classList.toggle("en",lang==="en");
   const v=state.v;
   if(v==="home"){
-    const s=langStats(lang),L=lang==="de"?"ألماني":"إنجليزي";
-    $("hdr").textContent=lang==="de"?"Deutsch":"English";
-    app.innerHTML=`<div class="tabs"><button data-lang="de" class="${lang==="de"?"on":""}">🇩🇪 ألماني</button><button data-lang="en" class="${lang==="en"?"on":""}">🇬🇧 إنجليزي</button></div>
+    const s=langStats(lang),L=LNAME[lang];
+    $("hdr").textContent=LNATIVE[lang];
+    app.innerHTML=`<div class="tabs"><button data-lang="de" class="${lang==="de"?"on":""}">🇩🇪 ألماني</button><button data-lang="en" class="${lang==="en"?"on":""}">🇬🇧 إنجليزي</button>${DATA.es&&DATA.es.length?`<button data-lang="es" class="${lang==="es"?"on":""}">🇪🇸 إسباني</button>`:""}</div>
     <div class="box"><div class="row"><div><div class="big">${s.due}</div><div class="muted">مستني مراجعة</div></div><div style="text-align:left"><div class="big" style="color:var(--soft)">${s.neu}</div><div class="muted">كلمة جديدة</div></div></div></div>
     <h2>معاك قد إيه؟</h2>
     <div class="modes"><button class="main" data-mode="quick">⚡ دقيقتين<small>10 كروت</small></button><button data-mode="ten">☕ 10 دقايق<small>30 كارت</small></button>
       <button data-go="listen">🎧 مواصلات<small>من غير إيد، بالسماعات</small></button><button data-go="book">📖 قاعد بالكتاب<small>فصل كامل بكلماته</small></button></div>
     ${lang==="de"&&BOOK?`<button class="flip" data-go="nw" style="margin:10px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line)">📚 Netzwerk${ST.set.nw?` · أنا في ${H(ST.set.nw.replace("-"," فصل "))}`:" · اختار الفصل اللي انت فيه"}</button>`:""}
-    <div class="modes" style="grid-template-columns:repeat(${lang==="de"?4:3},1fr);margin-top:10px"><button data-go="grammar" style="min-height:64px">📘 جرامر</button><button data-go="exams" style="min-height:64px">🎯 اختبار${lang==="en"&&ST.set.enLvl?` · ${ST.set.enLvl}`:""}</button>${lang==="de"?"":`<button data-go="biz" style="min-height:64px">💼 Business</button><button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
-    ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${lang==="de"?"Deutsch":"English"}.</p>`:""}
+    <div class="modes" style="grid-template-columns:repeat(${lang==="en"?3:4},1fr);margin-top:10px"><button data-go="grammar" style="min-height:64px">📘 جرامر</button><button data-go="exams" style="min-height:64px">🎯 اختبار${lang==="en"&&ST.set.enLvl?` · ${ST.set.enLvl}`:""}</button>${lang!=="en"?"":`<button data-go="biz" style="min-height:64px">💼 Business</button><button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
+    ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${LNATIVE[lang]}.</p>`:""}
     <div class="box" style="margin-top:14px"><h2>وصلت لفين</h2><div class="lv">${LEVELS[lang].map(l=>{const x=lvlPct(lang,l);return x?`<div class="lvr"><b>${l}</b><div class="bar"><i style="width:${x.p}%"></i></div><small>${x.p}%</small></div>`:`<div class="lvr"><b>${l}</b><span class="soon">قريب</span><small></small></div>`}).join("")}</div>
       <p class="muted" style="margin:10px 0 0">الكلمة بتتحسب "عارفها" لما متحتاجش تراجعها قبل أسبوع.</p></div>
-    <h2>${lang==="de"?"الفصول":"المستويات"}</h2>
+    <h2>${lang==="en"?"المستويات":"الفصول"}</h2>
     ${(()=>{const lv=[...new Set(DECKS[lang].map(d=>d.lvl))];const cur=state.lv&&lv.includes(state.lv)?state.lv:lv[0];state.lvCur=cur;
       return lv.length>2?`<div class="tabs" style="grid-template-columns:repeat(${lv.length},1fr)">${lv.map(l=>`<button data-lv="${l}" class="${l===cur?"on":""}">${l==="job"?"شغل":l==="own"?"كلماتي":l==="verbs"?"أفعال":l}</button>`).join("")}</div>`:""})()}
-    <div class="ch">${DECKS[lang].filter(d=>lang!=="de"||d.lvl===state.lvCur||[...new Set(DECKS[lang].map(x=>x.lvl))].length<=2).map(d=>{const st=deckStats(d);return `<button data-deck="${d.id}"><div>${lang==="de"?`<b>${H(d.t)}</b><span class="tde">${H(d.tde)}</span>`:`<b>${H(d.t)}</b>`}</div><span>${st.k}/${st.n}${ST.set.focus[lang]===d.id?" · 🎯":""}</span></button>`}).join("")}</div>
+    <div class="ch">${DECKS[lang].filter(d=>lang==="en"||d.lvl===state.lvCur||[...new Set(DECKS[lang].map(x=>x.lvl))].length<=2).map(d=>{const st=deckStats(d);return `<button data-deck="${d.id}"><div>${FIVE(lang)?`<b>${H(d.t)}</b><span class="tde">${H(d.tde)}</span>`:`<b>${H(d.t)}</b>`}</div><span>${st.k}/${st.n}${ST.set.focus[lang]===d.id?" · 🎯":""}</span></button>`}).join("")}</div>
     <p class="muted">لينك الاستعادة في ⚙️ إعدادات. احفظه.</p>`;
   }else if(v==="deck"){
     const d=DECKS[lang].find(x=>x.id===state.deck);
@@ -246,7 +246,7 @@ function render(){
     <div class="words">${d.w.map((w,i)=>{const id=cid(d,i),r=ST.c[id],lv=!r?"":r.iv>=7?"l3":r.iv>=2?"l2":"l1";return `<div class="wr"><span class="dot ${lv}"></span><div><div class="d">${H(w[0])}</div><div class="a">${H(w[1])}</div></div><button data-say="${i}" aria-label="انطق">🔊</button></div>`}).join("")}</div>
     <p class="muted">⚪ لسه · 🟡 بتتعلمها · 🟢 عارفها</p>`;
   }else if(v==="grammar"){
-    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>📘 جرامر في دقيقة</h2></div>${(ST.set.lang==="en"?["B1","B2","C1","C2"]:["A1","A2","B1"]).map(l=>`<h2 style="margin-top:14px">${l}</h2><div class="ch">${DATA.grammar.map((g,i)=>[g,i]).filter(([g])=>(ST.set.lang==="en"?g.lang==="en":!g.lang)&&(g.lvl||"A1")===l).map(([g,i])=>`<button data-gram="${i}"><div><b>${H(g.t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div>`).join("")}`;
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>📘 جرامر في دقيقة</h2></div>${(ST.set.lang==="en"?["B1","B2","C1","C2"]:ST.set.lang==="es"?["A1","A2"]:["A1","A2","B1"]).map(l=>`<h2 style="margin-top:14px">${l}</h2><div class="ch">${DATA.grammar.map((g,i)=>[g,i]).filter(([g])=>(g.lang||"de")===ST.set.lang&&(g.lvl||"A1")===l).map(([g,i])=>`<button data-gram="${i}"><div><b>${H(g.t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div>`).join("")}`;
   }else if(v==="gram"){
     const g=DATA.grammar[state.gi];
     app.innerHTML=`<div class="top"><button class="back" ${state.fromCh?`data-nwch="${state.fromCh}"`:state.from?`data-bdeck="${state.from}"`:`data-go="${state.next?"study":"grammar"}"`}>${state.next?"تخطّي":"رجوع"}</button><h2>📘 ${H(g.t)}</h2></div>
@@ -256,26 +256,26 @@ function render(){
     <button class="flip" id="gramok">${state.next?"فهمت، يلا الكروت":"فهمت"}</button>`;
   }else if(v==="add"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>✍️ ضيف كلمة</h2></div>
-    <div class="box" style="display:grid;gap:10px"><div class="tabs" style="margin:0"><button data-alang="de" class="${(state.al||lang)==="de"?"on":""}">🇩🇪 ألماني</button><button data-alang="en" class="${(state.al||lang)==="en"?"on":""}">🇬🇧 إنجليزي</button></div>
-      <input id="ad" dir="ltr" placeholder="${(state.al||lang)==="de"?"die Kapitelwortschatz-Wort…":"the word…"}" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">
+    <div class="box" style="display:grid;gap:10px"><div class="tabs" style="margin:0"><button data-alang="de" class="${(state.al||lang)==="de"?"on":""}">🇩🇪 ألماني</button><button data-alang="en" class="${(state.al||lang)==="en"?"on":""}">🇬🇧 إنجليزي</button>${DATA.es&&DATA.es.length?`<button data-alang="es" class="${(state.al||lang)==="es"?"on":""}">🇪🇸 إسباني</button>`:""}</div>
+      <input id="ad" dir="ltr" placeholder="${({de:"das Wort…",en:"the word…",es:"la palabra…"})[state.al||lang]}" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">
       <input id="aa" placeholder="المعنى بالعربي" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">
       <input id="ax" dir="ltr" placeholder="جملة مثال (اختياري)" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">
       <button class="flip" id="addgo" style="margin:0">ضيف</button>
       <details><summary class="muted">📋 ضيف كذا كلمة مرة واحدة</summary><p class="muted">كل سطر كلمة: الكلمة = المعنى = جملة (الجملة اختيارية). مثال:<br><span dir="ltr">der Stuhl, -¨e = الكرسي = Der Stuhl ist neu.</span></p>
       <textarea id="bulk" dir="ltr" rows="6" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)"></textarea><button id="bulkgo" style="width:100%;margin-top:8px">ضيف الكل</button></details>
       <p class="muted" style="margin:0">كلماتك بتتحفظ في نسختك بس، ومش بتظهر لحد تاني. ينفع تنقل فيها كلمات من كتاب Netzwerk.</p></div>
-    <h2>كلماتي (${(ST.own||[]).length})</h2><div class="words">${(ST.own||[]).slice().reverse().map(o=>`<div class="wr"><span>${o.lang==="de"?"🇩🇪":"🇬🇧"}</span><div><div class="d">${H(o.d)}</div><div class="a">${H(o.a)}</div></div><button data-odel="${o.id}">✕</button></div>`).join("")||`<p class="muted">لسه مفيش.</p>`}</div>`;
+    <h2>كلماتي (${(ST.own||[]).length})</h2><div class="words">${(ST.own||[]).slice().reverse().map(o=>`<div class="wr"><span>${LFLAG[o.lang]||""}</span><div><div class="d">${H(o.d)}</div><div class="a">${H(o.a)}</div></div><button data-odel="${o.id}">✕</button></div>`).join("")||`<p class="muted">لسه مفيش.</p>`}</div>`;
   }else if(v==="book"){
     const lv=[...new Set(DECKS[lang].map(d=>d.lvl))].filter(l=>l!=="own");
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>📖 قاعد بالكتاب</h2></div>
     <p class="muted" style="margin-top:0">افتح الكتاب على نفس الموضوع، واختار هنا الفصل. هتلاقي كلماته كلها بالنطق، وتقدر تجرب نطقك بالمايك، وتبدأ كروته لوحده.</p>
     ${lv.map(l=>`<h2>${l==="job"?"شغل":l==="verbs"?"الأفعال الشاذة":l}</h2><div class="ch">${DECKS[lang].filter(d=>d.lvl===l).map(d=>{const st=deckStats(d);return `<button data-bdeck="${d.id}"><div><b>${H(d.t)}</b>${d.tde?`<span class="tde">${H(d.tde)}</span>`:""}</div><span>${st.k}/${st.n}</span></button>`}).join("")}</div>`).join("")}`;
   }else if(v==="bdeck"){
-    const d=DECKS[lang].find(x=>x.id===state.deck),gr=DATA.grammar.map((g,i)=>[g,i]).filter(([g])=>(lang==="de"?!g.lang:g.lang==="en")&&(g.lvl||"A1")===d.lvl);
+    const d=DECKS[lang].find(x=>x.id===state.deck),gr=DATA.grammar.map((g,i)=>[g,i]).filter(([g])=>(g.lang||"de")===lang&&(g.lvl||"A1")===d.lvl);
     app.innerHTML=`<div class="top"><button class="back" data-go="book">رجوع</button><h2>📖 ${H(d.t)}</h2></div>
     <button class="flip" data-dsess="${d.id}" style="margin:0 0 12px">ابدأ كروت الفصل ده</button>
     ${gr.length?`<details class="box"><summary><b>📘 جرامر ${d.lvl}</b></summary><div class="ch" style="margin-top:10px">${gr.map(([g,i])=>`<button data-gram="${i}"><div><b>${H(g.t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div></details>`:""}
-    <div class="words">${d.w.map((w,i)=>{const id=cid(d,i),r=ST.c[id],lv=!r?"":r.iv>=7?"l3":r.iv>=2?"l2":"l1";return `<div class="wr" style="grid-template-columns:auto 1fr auto auto"><span class="dot ${lv}"></span><div><div class="d">${H(w[0])}</div><div class="a">${H(w[1])}</div>${lang==="de"&&w[3]?`<div class="a" dir="ltr" style="text-align:left">${H(w[3])}</div>`:""}</div><button data-bsay="${i}" aria-label="انطق">🔊</button>${canListen()?`<button data-bmic="${i}" aria-label="جرب نطقك">🎤</button>`:""}</div>`}).join("")}</div>`;
+    <div class="words">${d.w.map((w,i)=>{const id=cid(d,i),r=ST.c[id],lv=!r?"":r.iv>=7?"l3":r.iv>=2?"l2":"l1";return `<div class="wr" style="grid-template-columns:auto 1fr auto auto"><span class="dot ${lv}"></span><div><div class="d">${H(w[0])}</div><div class="a">${H(w[1])}</div>${FIVE(lang)&&w[3]?`<div class="a" dir="ltr" style="text-align:left">${H(w[3])}</div>`:""}</div><button data-bsay="${i}" aria-label="انطق">🔊</button>${canListen()?`<button data-bmic="${i}" aria-label="جرب نطقك">🎤</button>`:""}</div>`}).join("")}</div>`;
   }else if(v==="nw"){
     if(!BOOK)return go("home");const cur=ST.set.nw||"",lv=state.nwl||(cur?cur.split("-")[0]:"A1");state.nwl=lv;
     const chStat=c=>{let k=0,n=0;c.d.forEach(id=>{const dk=DECKS.de.find(x=>x.id===id);if(dk){const st=deckStats(dk);k+=st.k;n+=st.n}});return n?Math.round(100*k/n):0};
@@ -326,7 +326,7 @@ function render(){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💡 تلخبطات</h2></div><p class="muted" style="margin-top:0">حاجات بتتلخبط كتير، ومتوزعة في كروت A1 لـB1.</p>
     <div class="words">${Object.values(CARDS).filter(c=>c.lang==="en"&&/ \/ /.test(c.w[0])).map(c=>`<div class="wr"><span></span><div><div class="d">${H(c.w[0])}</div><div class="a">${H(c.w[1])}</div><div class="a" dir="ltr" style="text-align:left">${H(c.w[2])}</div></div><button data-tsay="${c.id}">🔊</button></div>`).join("")}</div>`;
   }else if(v==="exams"){
-    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>🎯 ${ST.set.lang==="en"?"اختبارات الإنجليزي":"اختبار على شكل Goethe"}</h2></div>
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>🎯 ${ST.set.lang==="en"?"اختبارات الإنجليزي":ST.set.lang==="es"?"اختبار على شكل DELE":"اختبار على شكل Goethe"}</h2></div>
     <p class="muted" style="margin-top:0">حوالي 10 دقايق: استماع، وقراية، وجرامر وكلمات، وكتابة. النتيجة بتظهر في الآخر، والنجاح من 60%. ده تدريب على شكل الامتحان، مش الامتحان الحقيقي.</p>
     ${ST.set.lang==="en"?`<button class="flip" data-go="place" style="margin:0 0 12px">🎯 اختبار تحديد المستوى${ST.set.enLvl?` · آخر نتيجة ${ST.set.enLvl}`:""}</button>`:""}${Object.entries(DATA.exams).filter(([l,x])=>(x.lang||"de")===ST.set.lang).map(([l,x])=>{const past=ST.exams.filter(e=>e.lvl===l).sort((a,b)=>b.at-a.at).slice(0,3);return `<div class="box"><div class="row"><div><h2 style="margin:0">${l}</h2><span class="muted" dir="ltr">${H(x.t)}</span></div><button class="main" data-exam="${l}" style="background:var(--acc);color:#14161F;border:0;font-weight:700">ابدأ</button></div>
       ${past.length?`<p class="muted" style="margin:10px 0 0">آخر محاولات: ${past.map(e=>`${e.sc}%${e.sc>=60?" ✓":""}`).join(" · ")}</p>`:""}</div>`}).join("")}
@@ -341,7 +341,7 @@ function render(){
     const head=`<div class="top"><button class="back" data-go="exams">خروج</button><h2 style="font-size:15px;color:var(--soft)">${SECf()[it.s]} · ${X.i+1} / ${X.q.length}</h2></div><div class="prog"><i style="width:${Math.round(100*X.i/X.q.length)}%"></i></div>`;
     if(it.s==="h"){app.innerHTML=head+`<div class="card" style="min-height:220px"><button class="spk" id="xplay" style="font-size:20px;min-height:56px">🔊 ${X.plays[X.i]?"اسمع تاني":"اسمع"}</button><span class="muted">${2-(X.plays[X.i]||0)} مرة فاضلة</span><div class="word" style="font-size:22px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
       if(!X.plays[X.i]){setTimeout(()=>{const b=$("xplay");if(b)b.click()},300)}}
-    else if(it.s==="l")app.innerHTML=head+`<div class="box" dir="ltr" style="white-space:pre-line;text-align:left;line-height:1.7">${H(it.text)}</div><div class="card" style="min-height:120px"><div class="word" style="font-size:21px">${H(it.st)}</div></div><div class="modes" style="margin-top:12px"><button data-xa="1">✓ ${exLang()==="en"?"true":"richtig"}</button><button data-xa="0">✗ ${exLang()==="en"?"false":"falsch"}</button></div>`;
+    else if(it.s==="l")app.innerHTML=head+`<div class="box" dir="ltr" style="white-space:pre-line;text-align:left;line-height:1.7">${H(it.text)}</div><div class="card" style="min-height:120px"><div class="word" style="font-size:21px">${H(it.st)}</div></div><div class="modes" style="margin-top:12px"><button data-xa="1">✓ ${({en:"true",es:"verdadero"})[exLang()]||"richtig"}</button><button data-xa="0">✗ ${({en:"false",es:"falso"})[exLang()]||"falsch"}</button></div>`;
     else if(it.s==="g")app.innerHTML=head+`<div class="card" style="min-height:160px"><div class="word" style="font-size:24px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
     else app.innerHTML=head+`<div class="box" dir="ltr" style="text-align:left;line-height:1.7">${H(it.text)}</div><div style="display:grid;gap:10px">${it.fields.map((f,k)=>`<label style="display:grid;gap:4px"><span dir="ltr" style="text-align:left;font-weight:600">${H(f.l)}</span><input data-xf="${k}" dir="ltr" autocomplete="off" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)"></label>`).join("")}</div><button class="flip" id="xw">سلّم</button>`;
   }else if(v==="drill"){
@@ -359,7 +359,7 @@ function render(){
   }else if(v==="listen"){
     const L=listenQ();const it=L.q[L.i]||null;
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>🎧 مواصلات</h2></div>
-    ${it?`<div class="card" style="min-height:260px"><div class="word">${H(it.w[0])}</div><div class="mean">${H(it.w[1])}</div><div class="ex"><div class="d">${H(it.lang==="de"?it.w[3]:it.w[2])}</div>${it.lang==="de"?`<div>${H(it.w[4])}</div>`:""}</div></div>
+    ${it?`<div class="card" style="min-height:260px"><div class="word">${H(it.w[0])}</div><div class="mean">${H(it.w[1])}</div><div class="ex"><div class="d">${H(FIVE(it.lang)?it.w[3]:it.w[2])}</div>${FIVE(it.lang)?`<div>${H(it.w[4])}</div>`:""}</div></div>
       <div class="prog" style="margin-top:12px"><i style="width:${Math.round(100*(L.i+1)/L.q.length)}%"></i></div>
       <div class="modes" style="grid-template-columns:1fr 2fr 1fr"><button id="lprev">⏮</button><button class="main" id="lplay" style="min-height:70px">${L.on?"⏸ وقّف":"▶ شغّل"}</button><button id="lnext">⏭</button></div>
       <div class="tabs" style="margin-top:12px"><button data-lspd="1" class="${L.spd===1?"on":""}">سرعة عادية</button><button data-lspd="0.75" class="${L.spd!==1?"on":""}">أبطأ</button></div>
@@ -370,7 +370,7 @@ function render(){
     if(s.i>=s.q.length){
       app.innerHTML=`<div class="done box"><div class="big">✓</div><h2>خلصت ${s.done} كارت</h2><p class="muted">${langStats(lang).due?"لسه فيه مراجعة لو عايز تكمل.":"مفيش مراجعة تانية النهارده."}</p>
       <div class="modes" style="margin-top:12px"><button class="main" data-mode="quick">⚡ كمان دقيقتين</button><button data-go="home">الرئيسية</button></div></div>`;return}
-    const id=s.q[s.i],rev=id.startsWith("r:"),c=CARDS[baseId(id)],w=c.w,de=c.lang==="de";
+    const id=s.q[s.i],rev=id.startsWith("r:"),c=CARDS[baseId(id)],w=c.w,de=FIVE(c.lang);
     const front=rev?`<div class="mean">${H(w[1])}</div><div class="muted">${de?"قولها بالألماني":"say it in English"}</div>${canListen()&&!s.flip?`<button class="spk" id="mic">🎤 قولها</button>`:""}`:`<div class="word">${H(w[0])}</div><button class="spk" data-sayw="1">🔊</button>`;
     const back=de?`<div class="word" style="font-size:28px">${H(w[0])}</div><div class="mean">${H(w[1])}</div><div class="en2">${H(w[2])}</div><div class="ex"><div class="d">${H(w[3])}</div><div>${H(w[4])}</div><button class="spk" data-sayx="1">🔊 الجملة</button></div>${canListen()?`<button class="spk" id="mic2">🎤 جرب نطقك</button>`:""}<div id="heard" class="muted"></div>`
       :`<div class="word" style="font-size:28px">${H(w[0])}</div><div class="mean">${H(w[1])}</div><div class="ex"><div class="d">${H(w[2])}</div><button class="spk" data-sayx="1">🔊 الجملة</button></div>`;
@@ -393,7 +393,7 @@ app.addEventListener("click",async e=>{
   if(t.dataset.go){if(LQ&&LQ.on&&t.dataset.go!=="listen"){LQ.on=false;LQ.tok++;try{speechSynthesis.cancel()}catch(e){}}if(t.dataset.go==="listen")LQ=null;return go(t.dataset.go)}
   if(t.dataset.deck)return go("deck",{deck:t.dataset.deck});
   if(t.dataset.mode){sess=buildSession(ST.set.lang,t.dataset.mode);if(!sess.q.length)return toast("مفيش كروت دلوقتي، جرب فصل تاني");
-    if(t.dataset.mode==="ten"){const en=ST.set.lang==="en",gi=DATA.grammar.findIndex((g,i)=>(en?g.lang==="en":!g.lang)&&!ST.gseen.includes(i));if(gi>=0)return go("gram",{gi,next:1})}return go("study")}
+    if(t.dataset.mode==="ten"){const gi=DATA.grammar.findIndex((g,i)=>(g.lang||"de")===ST.set.lang&&!ST.gseen.includes(i));if(gi>=0)return go("gram",{gi,next:1})}return go("study")}
   if(t.dataset.gram!=null)return go("gram",{gi:+t.dataset.gram,from:state.v==="bdeck"?state.deck:null,fromCh:state.v==="nwch"?state.ch:null});
   if(t.dataset.nwback)return go("nw",{nwl:t.dataset.nwl});
   if(t.dataset.nwl){state.nwl=t.dataset.nwl;return render()}
@@ -422,7 +422,7 @@ app.addEventListener("click",async e=>{
   if(t.id==="xw"){const X=examRun;X.ans[X.i]=[...app.querySelectorAll("[data-xf]")].map(i=>i.value);X.i++;return render()}
   if(t.dataset.bdeck)return go("bdeck",{deck:t.dataset.bdeck});
   if(t.dataset.dsess){sess=buildSession(ST.set.lang,"ten",t.dataset.dsess);if(!sess.q.length)return toast("مفيش كروت مستنية في الفصل ده دلوقتي");return go("study")}
-  if(t.dataset.bsay!=null){const d=DECKS[ST.set.lang].find(x=>x.id===state.deck),w=d.w[+t.dataset.bsay];say(w[0],d.lang);if(d.lang==="de"&&w[3])setTimeout(()=>say(w[3],"de"),1600);return}
+  if(t.dataset.bsay!=null){const d=DECKS[ST.set.lang].find(x=>x.id===state.deck),w=d.w[+t.dataset.bsay];say(w[0],d.lang);if(FIVE(d.lang)&&w[3])setTimeout(()=>say(w[3],d.lang),1600);return}
   if(t.dataset.bmic!=null){const d=DECKS[ST.set.lang].find(x=>x.id===state.deck);await micCheck(d.w[+t.dataset.bmic][0],d.lang);return}
   if(t.dataset.tsay){const c=CARDS[t.dataset.tsay];return say(c.w[2],"en")}
   if(t.dataset.gx!=null){const g=DATA.grammar[state.gi];return say(g.ex[+t.dataset.gx][0],g.lang||"de")}
@@ -447,7 +447,7 @@ app.addEventListener("click",async e=>{
   const s=sess;if(!s)return;
   const id=s.q[s.i],c=id&&CARDS[baseId(id)];
   if(t.dataset.sayw)return say(c.w[0],c.lang);
-  if(t.dataset.sayx)return say(c.lang==="de"?c.w[3]:c.w[2],c.lang);
+  if(t.dataset.sayx)return say(FIVE(c.lang)?c.w[3]:c.w[2],c.lang);
   if(t.id==="mic"){const ok=await micCheck(c.w[0],c.lang);if(ok!==null){s.flip=true;s.micOk=ok;render();const h2=$("heard");if(h2)h2.textContent=ok?"✓ نطقك اتفهم":"✗ جرب تاني وانت بتسمع";say(c.w[0],c.lang)}return}
   if(t.id==="mic2"){await micCheck(c.w[0],c.lang,$("heard"));return}
   if(t.id==="flip"){s.flip=true;render();if(id.startsWith("r:"))say(c.w[0],c.lang);return}
