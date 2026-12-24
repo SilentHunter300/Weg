@@ -163,7 +163,7 @@ function startDrill(gi){const g=DATA.grammar[gi],src=DATA.drills[g.t]||[];
   drillRun={gi,t:g.t,i:0,ok:0,ans:null,q:shuf(src).map(([s,o,a,why])=>{const ord=shuf(o.map((_,k)=>k));return {s,o:ord.map(k=>o[k]),a:ord.indexOf(a),why}})};go("drill")}
 
 /* ---------- 🎯 الاختبار ---------- */
-const SEC={h:"🎧 Hören",l:"📄 Lesen",g:"🧩 Wortschatz",w:"✍️ Schreiben"};let examRun=null;
+const SEC_DE={h:"🎧 Hören",l:"📄 Lesen",g:"🧩 Wortschatz",w:"✍️ Schreiben"},SEC_EN={h:"🎧 Listening",l:"📄 Reading",g:"🧩 Grammar",w:"✍️ Writing"};let examRun=null;const exLang=()=>examRun&&DATA.exams[examRun.lvl]&&DATA.exams[examRun.lvl].lang||"de";const SECf=()=>exLang()==="en"?SEC_EN:SEC_DE;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function startExam(l){const q=[];DATA.exams[l].parts.forEach(p=>{
   if(p.s==="h"||p.s==="g")shuf(p.items).forEach(it=>{const ord=shuf(it.o.map((o,k)=>k));q.push({s:p.s,au:it.au,q:it.q,o:ord.map(k=>it.o[k]),a:ord.indexOf(it.a)})});
@@ -230,7 +230,7 @@ function render(){
     <div class="modes"><button class="main" data-mode="quick">⚡ دقيقتين<small>10 كروت</small></button><button data-mode="ten">☕ 10 دقايق<small>30 كارت</small></button>
       <button data-go="listen">🎧 مواصلات<small>من غير إيد، بالسماعات</small></button><button data-go="book">📖 قاعد بالكتاب<small>فصل كامل بكلماته</small></button></div>
     ${lang==="de"&&BOOK?`<button class="flip" data-go="nw" style="margin:10px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line)">📚 Netzwerk${ST.set.nw?` · أنا في ${H(ST.set.nw.replace("-"," فصل "))}`:" · اختار الفصل اللي انت فيه"}</button>`:""}
-    <div class="modes" style="grid-template-columns:repeat(${lang==="de"?4:3},1fr);margin-top:10px"><button data-go="grammar" style="min-height:64px">📘 جرامر</button>${lang==="de"?"":`<button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}${lang==="de"?`<button data-go="exams" style="min-height:64px">🎯 اختبار</button>`:`<button data-go="place" style="min-height:64px">🎯 مستواك${ST.set.enLvl?` · ${ST.set.enLvl}`:""}</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
+    <div class="modes" style="grid-template-columns:repeat(${lang==="de"?4:3},1fr);margin-top:10px"><button data-go="grammar" style="min-height:64px">📘 جرامر</button><button data-go="exams" style="min-height:64px">🎯 اختبار${lang==="en"&&ST.set.enLvl?` · ${ST.set.enLvl}`:""}</button>${lang==="de"?"":`<button data-go="biz" style="min-height:64px">💼 Business</button><button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
     ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${lang==="de"?"Deutsch":"English"}.</p>`:""}
     <div class="box" style="margin-top:14px"><h2>وصلت لفين</h2><div class="lv">${LEVELS[lang].map(l=>{const x=lvlPct(lang,l);return x?`<div class="lvr"><b>${l}</b><div class="bar"><i style="width:${x.p}%"></i></div><small>${x.p}%</small></div>`:`<div class="lvr"><b>${l}</b><span class="soon">قريب</span><small></small></div>`}).join("")}</div>
       <p class="muted" style="margin:10px 0 0">الكلمة بتتحسب "عارفها" لما متحتاجش تراجعها قبل أسبوع.</p></div>
@@ -311,13 +311,24 @@ function render(){
     const q=P.q[P.i];app.innerHTML=`<div class="top"><button class="back" id="plquit">خروج</button><h2>${P.i+1} / ${P.q.length}</h2></div>
       <div class="card" style="min-height:180px"><div class="word" dir="ltr" style="font-size:22px">${H(q.q)}</div></div>
       <div class="ch">${q.o.map((o,k)=>`<button data-pl="${k}" dir="ltr"><div><b>${H(o)}</b></div></button>`).join("")}<button data-pl="-1"><div><b>مش عارف</b></div></button></div>`;
+  }else if(v==="biz"){
+    const dr=ST.drafts||{};app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💼 كتابة Business</h2></div>
+    <p class="muted" style="margin-top:0">${DATA.biz.length} موقف من الشغل. اكتب بالإنجليزي، وبعدين انسخ وابعت لـ Claude يصحح.</p>
+    <div class="ch">${DATA.biz.map((b,i)=>`<button data-bz="${i}"><div><b>${H(b.t)}</b><span class="tde" dir="ltr">${H(b.task.slice(0,60))}…</span></div><span>${dr["biz:"+i]?"✎":""}</span></button>`).join("")}</div>`;
+  }else if(v==="bz"){
+    const b=DATA.biz[state.bi],dr=ST.drafts||{};state.ch="biz";
+    app.innerHTML=`<div class="top"><button class="back" data-go="biz">رجوع</button><h2>💼 ${H(b.t)}</h2></div>
+    <div class="box" dir="ltr" style="text-align:left">${H(b.task)}</div>
+    <p class="muted">جمل ممكن تستخدمها:</p><div class="words">${b.ph.map(x=>`<div class="wr"><span></span><div><div class="d" dir="ltr">${H(x)}</div></div></div>`).join("")}</div>
+    <textarea id="tk_${state.bi}" dir="ltr" rows="9" placeholder="Write here…" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-top:10px">${H(dr["biz:"+state.bi]||"")}</textarea>
+    <button class="flip" id="bzcopy" style="margin-top:8px">📋 انسخ وابعته لـ Claude</button>`;
   }else if(v==="tips"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💡 تلخبطات</h2></div><p class="muted" style="margin-top:0">حاجات بتتلخبط كتير، ومتوزعة في كروت A1 لـB1.</p>
     <div class="words">${Object.values(CARDS).filter(c=>c.lang==="en"&&/ \/ /.test(c.w[0])).map(c=>`<div class="wr"><span></span><div><div class="d">${H(c.w[0])}</div><div class="a">${H(c.w[1])}</div><div class="a" dir="ltr" style="text-align:left">${H(c.w[2])}</div></div><button data-tsay="${c.id}">🔊</button></div>`).join("")}</div>`;
   }else if(v==="exams"){
-    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>🎯 اختبار على شكل Goethe</h2></div>
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>🎯 ${ST.set.lang==="en"?"اختبارات الإنجليزي":"اختبار على شكل Goethe"}</h2></div>
     <p class="muted" style="margin-top:0">حوالي 10 دقايق: استماع، وقراية، وجرامر وكلمات، وكتابة. النتيجة بتظهر في الآخر، والنجاح من 60%. ده تدريب على شكل الامتحان، مش الامتحان الحقيقي.</p>
-    ${Object.entries(DATA.exams).map(([l,x])=>{const past=ST.exams.filter(e=>e.lvl===l).sort((a,b)=>b.at-a.at).slice(0,3);return `<div class="box"><div class="row"><div><h2 style="margin:0">${l}</h2><span class="muted" dir="ltr">${H(x.t)}</span></div><button class="main" data-exam="${l}" style="background:var(--acc);color:#14161F;border:0;font-weight:700">ابدأ</button></div>
+    ${ST.set.lang==="en"?`<button class="flip" data-go="place" style="margin:0 0 12px">🎯 اختبار تحديد المستوى${ST.set.enLvl?` · آخر نتيجة ${ST.set.enLvl}`:""}</button>`:""}${Object.entries(DATA.exams).filter(([l,x])=>(x.lang||"de")===ST.set.lang).map(([l,x])=>{const past=ST.exams.filter(e=>e.lvl===l).sort((a,b)=>b.at-a.at).slice(0,3);return `<div class="box"><div class="row"><div><h2 style="margin:0">${l}</h2><span class="muted" dir="ltr">${H(x.t)}</span></div><button class="main" data-exam="${l}" style="background:var(--acc);color:#14161F;border:0;font-weight:700">ابدأ</button></div>
       ${past.length?`<p class="muted" style="margin:10px 0 0">آخر محاولات: ${past.map(e=>`${e.sc}%${e.sc>=60?" ✓":""}`).join(" · ")}</p>`:""}</div>`}).join("")}
     <p class="muted">لو جبت 80% أو أكتر في محاولتين ورا بعض في نفس المستوى، غالباً تبقى جاهز تبدأ تذاكر نماذج Goethe الرسمية (Modellsatz) وتحجز الامتحان.</p>`;
   }else if(v==="exam"){
@@ -325,12 +336,12 @@ function render(){
     if(!it){const res=examScore(X);
       app.innerHTML=`<div class="top"><button class="back" data-go="exams">رجوع</button><h2>نتيجة ${X.lvl}</h2></div>
       <div class="box done"><div class="big">${res.sc}%</div><h2>${res.sc>=80?"ممتاز 👏":res.sc>=60?"ناجح ✓":"لسه شوية، كمّل مراجعة"}</h2></div>
-      <div class="box"><div class="lv">${["h","l","g","w"].map(s=>`<div class="lvr" style="grid-template-columns:110px 1fr 48px"><b style="font-family:inherit;font-size:15px">${SEC[s]}</b><div class="bar"><i style="width:${res.p[s]}%"></i></div><small>${res.p[s]}%</small></div>`).join("")}</div></div>
+      <div class="box"><div class="lv">${["h","l","g","w"].map(s=>`<div class="lvr" style="grid-template-columns:110px 1fr 48px"><b style="font-family:inherit;font-size:15px">${SECf()[s]}</b><div class="bar"><i style="width:${res.p[s]}%"></i></div><small>${res.p[s]}%</small></div>`).join("")}</div></div>
       ${res.wrong.length?`<h2>اللي غلطت فيه</h2><div class="words">${res.wrong.map(w=>`<div class="wr" style="grid-template-columns:1fr"><div><div class="d">${H(w.q)}</div><div class="a">إجابتك: ${H(w.you||"—")} · الصح: <b>${H(w.ok)}</b></div></div></div>`).join("")}</div>`:""}`;return}
-    const head=`<div class="top"><button class="back" data-go="exams">خروج</button><h2 style="font-size:15px;color:var(--soft)">${SEC[it.s]} · ${X.i+1} / ${X.q.length}</h2></div><div class="prog"><i style="width:${Math.round(100*X.i/X.q.length)}%"></i></div>`;
+    const head=`<div class="top"><button class="back" data-go="exams">خروج</button><h2 style="font-size:15px;color:var(--soft)">${SECf()[it.s]} · ${X.i+1} / ${X.q.length}</h2></div><div class="prog"><i style="width:${Math.round(100*X.i/X.q.length)}%"></i></div>`;
     if(it.s==="h"){app.innerHTML=head+`<div class="card" style="min-height:220px"><button class="spk" id="xplay" style="font-size:20px;min-height:56px">🔊 ${X.plays[X.i]?"اسمع تاني":"اسمع"}</button><span class="muted">${2-(X.plays[X.i]||0)} مرة فاضلة</span><div class="word" style="font-size:22px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
       if(!X.plays[X.i]){setTimeout(()=>{const b=$("xplay");if(b)b.click()},300)}}
-    else if(it.s==="l")app.innerHTML=head+`<div class="box" dir="ltr" style="white-space:pre-line;text-align:left;line-height:1.7">${H(it.text)}</div><div class="card" style="min-height:120px"><div class="word" style="font-size:21px">${H(it.st)}</div></div><div class="modes" style="margin-top:12px"><button data-xa="1">✓ richtig</button><button data-xa="0">✗ falsch</button></div>`;
+    else if(it.s==="l")app.innerHTML=head+`<div class="box" dir="ltr" style="white-space:pre-line;text-align:left;line-height:1.7">${H(it.text)}</div><div class="card" style="min-height:120px"><div class="word" style="font-size:21px">${H(it.st)}</div></div><div class="modes" style="margin-top:12px"><button data-xa="1">✓ ${exLang()==="en"?"true":"richtig"}</button><button data-xa="0">✗ ${exLang()==="en"?"false":"falsch"}</button></div>`;
     else if(it.s==="g")app.innerHTML=head+`<div class="card" style="min-height:160px"><div class="word" style="font-size:24px">${H(it.q)}</div></div><div class="ch" style="margin-top:12px">${it.o.map((o,k)=>`<button data-xa="${k}" dir="ltr" style="text-align:left">${H(o)}</button>`).join("")}</div>`;
     else app.innerHTML=head+`<div class="box" dir="ltr" style="text-align:left;line-height:1.7">${H(it.text)}</div><div style="display:grid;gap:10px">${it.fields.map((f,k)=>`<label style="display:grid;gap:4px"><span dir="ltr" style="text-align:left;font-weight:600">${H(f.l)}</span><input data-xf="${k}" dir="ltr" autocomplete="off" style="padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)"></label>`).join("")}</div><button class="flip" id="xw">سلّم</button>`;
   }else if(v==="drill"){
@@ -391,6 +402,10 @@ app.addEventListener("click",async e=>{
   if(t.dataset.tkcopy){const k=t.dataset.tkcopy,c=BOOK&&BOOK.ch.find(x=>x.lv+"-"+x.n===state.ch),tk=DATA.tasks[state.ch],txt=($("tk_"+k).value||"").trim();if(!txt)return toast("اكتب أو اتكلم الأول");
     const msg=`صحح الألماني بتاعي (مستوى ${c?c.lv:""}).\nالمهمة (${k==="s"?"كلام، متحول لنص من المايك":"كتابة"}): ${tk[k]}\n\nاللي ${k==="s"?"قلته":"كتبته"}:\n${txt}\n\nعايز: النسخة المصححة، والأغلاط في نقط قصيرة مع السبب، وجملة أو اتنين أحسن.`;
     try{await navigator.clipboard.writeText(msg);toast("اتنسخ ✓ الصقه في Claude")}catch(x){prompt("انسخ النص ده:",msg)}return}
+  if(t.dataset.bz!=null)return go("bz",{bi:+t.dataset.bz});
+  if(t.id==="bzcopy"){const b=DATA.biz[state.bi],txt=($("tk_"+state.bi).value||"").trim();if(!txt)return toast("اكتب الأول");
+    const msg=`Please correct my business English (target: C1, professional tone).\nTask: ${b.task}\n\nMy text:\n${txt}\n\nI want: the corrected version, my mistakes as short bullet points with the reason (explain in Egyptian Arabic), and one more natural way to say the key sentences.`;
+    try{await navigator.clipboard.writeText(msg);toast("اتنسخ ✓ الصقه في Claude")}catch(x){prompt("انسخ النص ده:",msg)}return}
   if(t.id==="plstart")return startPlace();
   if(t.id==="plquit"){placeRun=null;return go("home")}
   if(t.dataset.pl!=null){const q=placeRun.q[placeRun.i];if(+t.dataset.pl===q.a)placeRun.by[q.l]++;placeRun.i++;if(placeRun.i>=placeRun.q.length)finishPlace();return render()}
@@ -402,7 +417,7 @@ app.addEventListener("click",async e=>{
   if(t.id==="drillnext"){drillRun.i++;drillRun.ans=null;return render()}
   if(t.id==="drillagain")return startDrill(drillRun.gi);
   if(t.id==="drillback")return go("gram",{gi:drillRun.gi});
-  if(t.id==="xplay"){const X=examRun;if((X.plays[X.i]||0)>=2)return toast("خلصت مرات الاستماع");X.plays[X.i]=(X.plays[X.i]||0)+1;say(X.q[X.i].au,"de");const s2=t.nextElementSibling;if(s2)s2.textContent=(2-X.plays[X.i])+" مرة فاضلة";t.textContent="🔊 اسمع تاني";return}
+  if(t.id==="xplay"){const X=examRun;if((X.plays[X.i]||0)>=2)return toast("خلصت مرات الاستماع");X.plays[X.i]=(X.plays[X.i]||0)+1;say(X.q[X.i].au,exLang());const s2=t.nextElementSibling;if(s2)s2.textContent=(2-X.plays[X.i])+" مرة فاضلة";t.textContent="🔊 اسمع تاني";return}
   if(t.dataset.xa!=null){const X=examRun;X.ans[X.i]=+t.dataset.xa;X.i++;try{speechSynthesis.cancel()}catch(e){}return render()}
   if(t.id==="xw"){const X=examRun;X.ans[X.i]=[...app.querySelectorAll("[data-xf]")].map(i=>i.value);X.i++;return render()}
   if(t.dataset.bdeck)return go("bdeck",{deck:t.dataset.bdeck});

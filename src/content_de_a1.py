@@ -25,7 +25,7 @@ DE_A1 = [
  {"id":"de2","t":"أصحاب وزملاء","tde":"Freunde und Kollegen","w":[
   ["der Freund / die Freundin","الصاحب / الصاحبة","friend","Das ist mein Freund Ali.","ده صاحبي علي."],
   ["der Kollege / die Kollegin","الزميل / الزميلة","colleague","Meine Kollegin heißt Laura.","زميلتي اسمها لورا."],
-  ["arbeiten","يشتغل","to work","Ich arbeite bei Enpal.","أنا بشتغل في إنبال."],
+  ["arbeiten","يشتغل","to work","Ich arbeite bei einer Solarfirma.","أنا بشتغل في شركة طاقة شمسية."],
   ["der Beruf","المهنة","job / profession","Was sind Sie von Beruf?","حضرتك شغال إيه؟"],
   ["das Hobby","الهواية","hobby","Mein Hobby ist Fußball.","هوايتي الكورة."],
   ["spielen","يلعب","to play","Wir spielen am Wochenende.","بنلعب في الويك إند."],
