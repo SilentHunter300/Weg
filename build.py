@@ -17,9 +17,12 @@ from content_b1_drills_verbs import DRILLS_B1, VERBS
 from content_drills import DRILLS
 from content_gram_a1x import GRAMMAR_A1X, DRILLS_A1X
 from content_gram_a2x import GRAMMAR_A2X, DRILLS_A2X
+from content_gram_b1x import GRAMMAR_B1X, DRILLS_B1X
 DRILLS.update(DRILLS_B1)
 DRILLS.update(DRILLS_A1X)
 DRILLS.update(DRILLS_A2X)
+DRILLS.update(DRILLS_B1X)
+for g in GRAMMAR_B1X: g['lvl']='B1'
 for g in GRAMMAR_A2X: g['lvl']='A2'
 VERBS['lvl']='verbs'
 import re as _re
@@ -39,6 +42,6 @@ for g in GRAMMAR_DE+GRAMMAR_A1X: g['lvl']='A1'
 for d in EN:
     if d['id']=='enC2': d['w']=d['w']+[x for x in EN_C2_MORE]
 key=open('src/anon_key.txt').read().strip()
-h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_A2X+DE_A2Y+DE_B1+DE_B1X+DE_B1Y+DE_B1Z+[WORK_DE,VERBS],"en":EN_LOW+EN,"grammar":GRAMMAR_DE+GRAMMAR_A1X+GRAMMAR_A2+GRAMMAR_A2X+GRAMMAR_B1,"exams":EXAMS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
+h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_A2X+DE_A2Y+DE_B1+DE_B1X+DE_B1Y+DE_B1Z+[WORK_DE,VERBS],"en":EN_LOW+EN,"grammar":GRAMMAR_DE+GRAMMAR_A1X+GRAMMAR_A2+GRAMMAR_A2X+GRAMMAR_B1+GRAMMAR_B1X,"exams":EXAMS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
 open('index.html','w',encoding='utf8').write(h)
 print(len(h), [sum(len(d['w']) for d in L) for L in (DE_A1+DE_A1X+DE_A1Y,DE_A2+DE_A2X+DE_A2Y,DE_B1+DE_B1X+DE_B1Y+DE_B1Z)], sum(len(d['w']) for d in EN_LOW+EN))
