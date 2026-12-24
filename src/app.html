@@ -289,6 +289,11 @@ function render(){
     <button class="flip" data-dsess="${c.d.join(",")}" style="margin:0 0 12px">ابدأ كروت الفصل (${dks.reduce((a,d)=>a+d.w.length,0)} كلمة)</button>
     ${gi.length?`<h2>📘 القواعد</h2><div class="ch">${gi.map(i=>`<button data-gram="${i}"><div><b>${H(DATA.grammar[i].t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div>`:""}
     <h2>🗂️ الكلمات</h2><div class="ch">${dks.map(d=>{const st=deckStats(d);return `<button data-bdeck="${d.id}"><div><b>${H(d.t)}</b>${d.tde?`<span class="tde">${H(d.tde)}</span>`:""}</div><span>${st.k}/${st.n}</span></button>`}).join("")}</div>
+    ${(()=>{const tk=(DATA.tasks||{})[state.ch];if(!tk)return "";const dr=(ST.drafts||{});return `<h2>🗣️✍️ اتكلم واكتب</h2>
+    ${[["s","🗣️ كلام",tk.s],["w","✍️ كتابة",tk.w]].map(([k,lb,tx])=>`<div class="box"><b>${lb}</b><p style="margin:6px 0 10px">${H(tx)}</p>
+      <textarea id="tk_${k}" dir="ltr" rows="${k==="w"?6:4}" placeholder="${k==="s"?"اضغط 🎤 واتكلم، أو اكتب اللي قلته…":"اكتب هنا بالألماني…"}" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)">${H(dr[state.ch+":"+k]||"")}</textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">${k==="s"&&canListen()?`<button data-tkmic="${k}" style="flex:0 0 auto">🎤</button>`:""}<button data-tkcopy="${k}" style="flex:1">📋 انسخ وابعته لـ Claude</button></div></div>`).join("")}
+    <p class="muted">بعد ما تنسخ، افتح محادثة مع Claude والصق. هيصححلك ويشرحلك الغلط.</p>`})()}
     <p class="muted">الكلمات والقواعد هنا مكتوبة من عندنا على نفس مواضيع الفصل، مش منقولة من الكتاب.</p>`;
   }else if(v==="tips"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💡 تلخبطات</h2></div><p class="muted" style="margin-top:0">حاجات بتتلخبط كتير، ومتوزعة في كروت A1 لـB1.</p>
@@ -353,6 +358,7 @@ function render(){
 }
 function go(v,extra){state=Object.assign({v},extra||{});render();window.scrollTo(0,0)}
 
+app.addEventListener("input",e=>{const id=e.target.id||"";if(id.startsWith("tk_")&&state.ch){ST.drafts=ST.drafts||{};ST.drafts[state.ch+":"+id.slice(3)]=e.target.value;LS.set("w_state",JSON.stringify(ST))}});
 app.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.lang){ST.set.lang=t.dataset.lang;save();return render()}
@@ -364,6 +370,10 @@ app.addEventListener("click",async e=>{
   if(t.dataset.nwback)return go("nw",{nwl:t.dataset.nwl});
   if(t.dataset.nwl){state.nwl=t.dataset.nwl;return render()}
   if(t.dataset.nwch)return go("nwch",{ch:t.dataset.nwch,nwl:state.nwl});
+  if(t.dataset.tkmic){const ta=$("tk_"+t.dataset.tkmic);try{const r=new SR();r.lang="de-DE";r.interimResults=false;r.onresult=ev=>{const x=ev.results[0][0].transcript;ta.value=(ta.value?ta.value+" ":"")+x;ta.dispatchEvent(new Event("input",{bubbles:true}))};r.onerror=()=>toast("المايك مش شغال");r.start();toast("🎤 اتكلم…")}catch(x){toast("المايك مش شغال")}return}
+  if(t.dataset.tkcopy){const k=t.dataset.tkcopy,c=BOOK&&BOOK.ch.find(x=>x.lv+"-"+x.n===state.ch),tk=DATA.tasks[state.ch],txt=($("tk_"+k).value||"").trim();if(!txt)return toast("اكتب أو اتكلم الأول");
+    const msg=`صحح الألماني بتاعي (مستوى ${c?c.lv:""}).\nالمهمة (${k==="s"?"كلام، متحول لنص من المايك":"كتابة"}): ${tk[k]}\n\nاللي ${k==="s"?"قلته":"كتبته"}:\n${txt}\n\nعايز: النسخة المصححة، والأغلاط في نقط قصيرة مع السبب، وجملة أو اتنين أحسن.`;
+    try{await navigator.clipboard.writeText(msg);toast("اتنسخ ✓ الصقه في Claude")}catch(x){prompt("انسخ النص ده:",msg)}return}
   if(t.id==="nwhere"){ST.set.nw=state.ch;save();toast("اتعلّم ✓");return render()}
   if(t.dataset.lv){state.lv=t.dataset.lv;return render()}
   if(t.dataset.exam)return startExam(t.dataset.exam);
