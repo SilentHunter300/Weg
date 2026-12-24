@@ -1,0 +1,78 @@
+# English A1–A2 expansion (original). [phrase, Arabic, example]
+def D(i,l,t,w): return {"id":i,"lvl":l,"t":t,"w":w}
+EN_LOW2 = [
+ D("enA1b","A1","A1: الحياة اليومية",[
+  ["to get up","يصحى ويقوم","I get up at seven every day."],["to have breakfast","يفطر","We have breakfast at eight."],["to go to work","يروح الشغل","I go to work by metro."],
+  ["to come home","يروّح","I come home at six."],["to cook dinner","يطبخ العشا","My mother cooks dinner."],["to watch TV","يتفرج على التلفزيون","We watch TV in the evening."],
+  ["to go to bed","ينام (يروح السرير)","I go to bed at eleven."],["every day","كل يوم","I drink tea every day."],["usually","عادة","I usually walk to work."],
+  ["always / never","دايماً / عمري ما","I never eat meat."],["sometimes","ساعات","Sometimes I work from home."],["often","كتير","She often calls her parents."],
+  ["today / tomorrow","النهارده / بكرة","See you tomorrow!"],["yesterday","امبارح","I was tired yesterday."],["this week","الأسبوع ده","I'm busy this week."],
+  ["at the weekend","في الويك إند","What do you do at the weekend?"],["early / late","بدري / متأخر","Sorry, I'm late."],["to take a shower","ياخد دش","I take a shower in the morning."],
+  ["to brush your teeth","يغسل سنانه","Brush your teeth before bed."],["to do the shopping","يشتري طلبات البيت","I do the shopping on Saturday."],["to clean the house","ينضف البيت","We clean the house on Fridays."],
+  ["to walk the dog","يمشّي الكلب","He walks the dog every morning."],["to listen to music","يسمع مزيكا","I listen to music on the bus."],["to read a book","يقرا كتاب","I read a book before sleeping."],["to meet friends","يقابل صحابه","I meet friends on Thursday."]]),
+ D("enA1c","A1","A1: الناس والأماكن",[
+  ["family","العيلة","I have a big family."],["parents","الأهل (الأب والأم)","My parents live in Giza."],["brother / sister","أخ / أخت","I have one sister."],
+  ["husband / wife","جوز / مراة","Her husband is a doctor."],["son / daughter","ابن / بنت","They have two daughters."],["friend","صاحب","He's my best friend."],
+  ["neighbour","جار","Our neighbour is very nice."],["colleague","زميل","My colleague is from India."],["boss","المدير","My boss is German."],
+  ["house / flat","بيت / شقة","I live in a small flat."],["kitchen","المطبخ","The kitchen is new."],["bedroom","أوضة النوم","My bedroom is quiet."],
+  ["bathroom","الحمام","The bathroom is next to the kitchen."],["street","الشارع","I live on a busy street."],["city / town","مدينة / بلد صغيرة","Cairo is a big city."],
+  ["supermarket","السوبر ماركت","Is there a supermarket near here?"],["bank","البنك","The bank opens at nine."],["hospital","المستشفى","The hospital is on the left."],
+  ["station","المحطة","The station is ten minutes away."],["airport","المطار","Let's meet at the airport."],["office","المكتب","I'm in the office today."],
+  ["restaurant","المطعم","This restaurant is very good."],["near / far","قريب / بعيد","My work is near my house."],["next to","جنب","The café is next to the bank."],["opposite","قصاد","The park is opposite the school."]]),
+ D("enA1d","A1","A1: أكل وتسوق وسؤال",[
+  ["How much is it?","بكام؟","How much is this shirt?"],["Can I have …?","ممكن آخد …؟","Can I have a coffee, please?"],["I'd like …","عايز … (بأدب)","I'd like a table for two."],
+  ["the bill, please","الحساب لو سمحت","Excuse me, the bill, please."],["cheap / expensive","رخيص / غالي","This phone is expensive."],["bread","العيش","We need bread."],
+  ["rice","الرز","I eat rice every day."],["chicken","الفراخ","Chicken with rice, please."],["vegetables","الخضار","Eat more vegetables."],
+  ["fruit","الفاكهة","I love fruit."],["water","المية","A bottle of water, please."],["juice","العصير","Orange juice, please."],
+  ["hungry / thirsty","جعان / عطشان","I'm very hungry."],["delicious","طعم جداً","The food is delicious."],["breakfast / lunch / dinner","فطار / غدا / عشا","Lunch is at two."],
+  ["Where is …?","فين …؟","Where is the toilet?"],["What time …?","الساعة كام …؟","What time does the shop close?"],["Do you have …?","عندك …؟","Do you have this in blue?"],
+  ["size","المقاس","What size are you?"],["to pay by card","يدفع بالكارت","Can I pay by card?"],["cash","كاش","I only have cash."],
+  ["open / closed","فاتح / مقفول","The shop is closed on Sunday."],["Excuse me","لو سمحت","Excuse me, where's the bank?"],["Sorry?","نعم؟ (مسمعتش)","Sorry? Can you repeat that?"],["Thank you very much","شكراً جداً","Thank you very much for your help."]]),
+ D("enA2b","A2","A2: الماضي والتجارب",[
+  ["last week / last year","الأسبوع / السنة اللي فاتت","I visited Aswan last year."],["two days ago","من يومين","I saw him two days ago."],["when I was a child","وأنا صغير","When I was a child, I lived in Tanta."],
+  ["to travel","يسافر","I travelled to Turkey in 2022."],["to visit","يزور","We visited my grandparents."],["to stay","يقعد / ينزل في","We stayed in a small hotel."],
+  ["to forget","ينسى","I forgot my keys."],["to lose","يضيّع / يخسر","I lost my phone yesterday."],["to find","يلاقي","I found it in my bag."],
+  ["to buy","يشتري","I bought new shoes."],["to sell","يبيع","He sold his car."],["to leave","يمشي / يسيب","She left at five."],
+  ["to arrive","يوصل","We arrived late."],["to break","يكسر","I broke my glasses."],["to fall","يقع","He fell and hurt his leg."],
+  ["to happen","يحصل","What happened?"],["to feel","يحس","I felt very tired."],["I've never …","عمري ما …","I've never been to Europe."],
+  ["Have you ever …?","عمرك …؟","Have you ever tried sushi?"],["experience","تجربة","It was a great experience."],["holiday","إجازة","We had a lovely holiday."],
+  ["weather","الجو","The weather was perfect."],["memory","ذكرى","It's a happy memory."],["suddenly","فجأة","Suddenly, the lights went out."],["in the end","في الآخر","In the end, we took a taxi."]]),
+ D("enA2c","A2","A2: الشغل والخطط",[
+  ["job","وظيفة","I like my new job."],["to apply for","يقدّم على","I applied for a job in Dubai."],["interview","مقابلة","I have an interview on Monday."],
+  ["to be good at","شاطر في","I'm good at maths."],["skill","مهارة","Excel is a useful skill."],["meeting","اجتماع","The meeting starts at ten."],
+  ["to send an email","يبعت إيميل","I'll send you an email."],["to call","يتصل","Call me later."],["busy","مشغول","I'm busy right now."],
+  ["free time","وقت فراغ","What do you do in your free time?"],["to be going to","ناوي","I'm going to learn German."],["plan","خطة","What are your plans for the weekend?"],
+  ["to hope","يتمنى","I hope to visit Berlin."],["to want to","عايز","I want to change my job."],["to need to","محتاج","I need to finish this today."],
+  ["to have to","لازم","I have to work late."],["maybe","يمكن","Maybe I'll come."],["probably","غالباً","It will probably rain."],
+  ["next month","الشهر الجاي","I'm moving next month."],["soon","قريب","See you soon!"],["to start","يبدأ","The course starts in January."],
+  ["to finish","يخلّص","I finish work at five."],["salary","مرتب","The salary is good."],["to earn","يكسب (فلوس)","She earns a lot of money."],["career","مسار مهني","He wants a career in IT."]]),
+ D("enA2d","A2","A2: الصحة والسفر",[
+  ["I've got a headache.","عندي صداع","I've got a headache today."],["I feel sick.","حاسس إني تعبان / هرجّع","I feel sick after the boat."],["a cold","برد","I've got a cold."],
+  ["a temperature","سخونية","She has a high temperature."],["to hurt","يوجع","My back hurts."],["medicine","دوا","Take this medicine twice a day."],
+  ["chemist's / pharmacy","الصيدلية","Is there a pharmacy near here?"],["appointment","ميعاد","I have a doctor's appointment."],["to rest","يرتاح","You should rest."],
+  ["healthy","صحي","Try to eat healthy food."],["ticket","تذكرة","Two tickets to Luxor, please."],["return ticket","تذكرة رايح جاي","A return ticket, please."],
+  ["passport","باسبور","Don't forget your passport."],["suitcase","شنطة سفر","My suitcase is heavy."],["to book","يحجز","I booked a hotel online."],
+  ["flight","رحلة طيران","The flight was delayed."],["delayed","متأخر","The train is delayed."],["to check in","يعمل تشيك إن","We checked in at the hotel."],
+  ["single / double room","أوضة سنجل / دبل","A double room for two nights."],["sightseeing","زيارة الأماكن السياحية","We went sightseeing."],["map","خريطة","Can you show me on the map?"],
+  ["to get lost","يتوه","We got lost in the old city."],["Go straight on.","امشي على طول","Go straight on, then turn left."],["Turn right.","لف يمين","Turn right at the lights."],["It takes … minutes.","بياخد … دقيقة","It takes ten minutes on foot."]]),
+]
+EN_LOW2 += [
+ D("enB1b","B1","B1: آراء ومواقف",[
+  ["In my opinion, …","في رأيي …","In my opinion, the plan is too risky."],["I agree / I disagree","موافق / مش موافق","I agree with you."],["It depends on …","يعتمد على …","It depends on the price."],
+  ["to be worried about","قلقان من","I'm worried about the deadline."],["to be interested in","مهتم بـ","I'm interested in data science."],["to be proud of","فخور بـ","I'm proud of my team."],
+  ["to be afraid of","خايف من","She's afraid of flying."],["to complain about","يشتكي من","He always complains about traffic."],["to apologise for","يعتذر عن","I apologise for the mistake."],
+  ["to succeed","ينجح","She succeeded in her exam."],["to fail","يفشل / يسقط","He failed the driving test."],["to improve","يتحسن / يحسن","My English is improving."],
+  ["to explain","يشرح","Can you explain this again?"],["to describe","يوصف","Describe your perfect day."],["to compare","يقارن","Compare the two offers."],
+  ["advantage / disadvantage","ميزة / عيب","One advantage is the price."],["for example","مثلاً","For example, we could start earlier."],["however","لكن","It's cheap. However, it's slow."],
+  ["although","مع إن","Although it rained, we went out."],["because of","بسبب","The flight was late because of the weather."],["so that","عشان","I left early so that I could catch the bus."],
+  ["instead of","بدل","Let's walk instead of taking a taxi."],["as soon as","أول ما","Call me as soon as you arrive."],["unless","إلا لو","I won't go unless you come."],["whether","سواء / إذا","I don't know whether he's coming."]]),
+ D("enB1c","B1","B1: مشاكل وحلول",[
+  ["problem","مشكلة","We have a small problem."],["solution","حل","We need a quick solution."],["to solve","يحل","Can you solve this?"],
+  ["to fix","يصلح","The technician fixed the printer."],["to break down","يعطل","My car broke down on the motorway."],["to go wrong","يبوظ / يمشي غلط","Everything went wrong today."],
+  ["mistake","غلطة","I made a mistake in the report."],["to check","يراجع","Please check the numbers."],["to make sure","يتأكد","Make sure the door is locked."],
+  ["to try","يحاول / يجرب","Try restarting the computer."],["to manage to","يقدر (بعد مجهود)","I managed to finish on time."],["to give advice","ينصح","Can you give me some advice?"],
+  ["You should …","المفروض …","You should talk to your manager."],["Why don't you …?","ما تجرب …؟","Why don't you take a break?"],["to suggest","يقترح","I suggest we meet tomorrow."],
+  ["to decide","يقرر","We decided to cancel the trip."],["to choose","يختار","Choose the option you like."],["choice","اختيار","It was a difficult choice."],
+  ["to avoid","يتجنب","Avoid driving at rush hour."],["to prevent","يمنع","How can we prevent this?"],["to happen again","يتكرر","It won't happen again."],
+  ["urgent","عاجل","This is urgent."],["serious","خطير / جاد","Is it serious?"],["to calm down","يهدى","Calm down, it's OK."],["to ask for help","يطلب مساعدة","Don't be afraid to ask for help."]]),
+]
