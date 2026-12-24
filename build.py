@@ -12,6 +12,7 @@ from content_de_a2x import DE_A2X
 from content_de_a2y import DE_A2Y
 from content_de_b1x import DE_B1X
 from content_de_b1y import DE_B1Y
+from content_de_b1z import DE_B1Z
 from content_b1_drills_verbs import DRILLS_B1, VERBS
 from content_drills import DRILLS
 DRILLS.update(DRILLS_B1)
@@ -19,11 +20,11 @@ VERBS['lvl']='verbs'
 import re as _re
 for d in DE_A1X+DE_A1Y: d['lvl']='A1'
 for d in DE_A2X+DE_A2Y: d['lvl']='A2'
-for d in DE_B1X+DE_B1Y: d['lvl']='B1'
+for d in DE_B1X+DE_B1Y+DE_B1Z: d['lvl']='B1'
 # الديكات القديمة متتغيرش أبداً (عشان أرقام الكروت). الكلمات الجديدة بس هي اللي بتتشال لو متكررة.
 _key=lambda x:_re.sub(r',.*$','',x.lower()).strip()
 _seen={_key(w[0]) for d in DE_A1+DE_A2+DE_B1 for w in d['w']}
-for d in DE_A1X+DE_A1Y+DE_A2X+DE_A2Y+DE_B1X+DE_B1Y:
+for d in DE_A1X+DE_A1Y+DE_A2X+DE_A2Y+DE_B1X+DE_B1Y+DE_B1Z:
     d['w']=[w for w in d['w'] if not (_key(w[0]) in _seen or _seen.add(_key(w[0])))]
 WORK_DE['lvl']='job'
 for d in DE_A1: d['lvl']='A1'
@@ -33,6 +34,6 @@ for g in GRAMMAR_DE: g['lvl']='A1'
 for d in EN:
     if d['id']=='enC2': d['w']=d['w']+[x for x in EN_C2_MORE]
 key=open('src/anon_key.txt').read().strip()
-h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_A2X+DE_A2Y+DE_B1+DE_B1X+DE_B1Y+[WORK_DE,VERBS],"en":EN_LOW+EN,"grammar":GRAMMAR_DE+GRAMMAR_A2+GRAMMAR_B1,"exams":EXAMS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
+h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A2+DE_A2X+DE_A2Y+DE_B1+DE_B1X+DE_B1Y+DE_B1Z+[WORK_DE,VERBS],"en":EN_LOW+EN,"grammar":GRAMMAR_DE+GRAMMAR_A2+GRAMMAR_B1,"exams":EXAMS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
 open('index.html','w',encoding='utf8').write(h)
-print(len(h), [sum(len(d['w']) for d in L) for L in (DE_A1+DE_A1X+DE_A1Y,DE_A2+DE_A2X+DE_A2Y,DE_B1+DE_B1X+DE_B1Y)], sum(len(d['w']) for d in EN_LOW+EN))
+print(len(h), [sum(len(d['w']) for d in L) for L in (DE_A1+DE_A1X+DE_A1Y,DE_A2+DE_A2X+DE_A2Y,DE_B1+DE_B1X+DE_B1Y+DE_B1Z)], sum(len(d['w']) for d in EN_LOW+EN))
