@@ -102,7 +102,7 @@ LS.set("w_room",ROOM);if(location.hash.slice(1)!==ROOM)history.replaceState(null
 let ST={c:{},set:{lang:"de",focus:{}},u:0};
 try{const s=JSON.parse(LS.get("w_state")||"null");if(s&&s.c)ST=Object.assign(ST,s)}catch(e){}
 ST.set=Object.assign({lang:"de",focus:{}},ST.set||{});ST.own=ST.own||[];ST.gseen=ST.gseen||[];ST.exams=ST.exams||[];buildCards();
-let state={v:"home"},sess=null;
+let state={v:"home"},sess=null;let BOOK=null;try{BOOK=JSON.parse(LS.get("w_book")||"null")}catch(e){}
 const save=()=>{ST.u=Date.now();LS.set("w_state",JSON.stringify(ST));clearTimeout(save.t);save.t=setTimeout(push,2500)};
 
 /* ---------- المزامنة (نسخة على Supabase عشان التقدم ميضيعش) ---------- */
@@ -116,7 +116,8 @@ function merge(remote){if(!remote||!remote.c)return false;let ch=false;
   if(remote.exams){const have=new Set(ST.exams.map(x=>x.at));remote.exams.forEach(x=>{if(!have.has(x.at)){ST.exams.push(x);ch=true}})}
   for(const [k,v] of Object.entries(remote.c)){const l=ST.c[k];if(!l||(v.u||0)>(l.u||0)){ST.c[k]=v;ch=true}}
   if((remote.u||0)>(ST.u||0)&&remote.set){ST.set=Object.assign(ST.set,remote.set);ch=true}return ch}
-async function pull(){try{const rows=await rpc("w_get",{p_room:ROOM});const r=(rows||[]).find(x=>x.key==="state"),rs=(rows||[]).find(x=>x.key==="reset");
+async function pull(){try{const rows=await rpc("w_get",{p_room:ROOM});const r=(rows||[]).find(x=>x.key==="state"),rs=(rows||[]).find(x=>x.key==="reset"),bk=(rows||[]).find(x=>x.key==="book");
+  if(bk&&bk.value&&bk.value.ch){const was=!!BOOK;BOOK=bk.value;LS.set("w_book",JSON.stringify(BOOK));if(!was&&state.v==="home")render()}
   if(rs&&(rs.value.at||0)>(ST.reset||0)){ST.c={};ST.gseen=[];ST.reset=rs.value.at;LS.set("w_state",JSON.stringify(ST));render();push()}
   if(r&&merge(r.value)){LS.set("w_state",JSON.stringify(ST));render()}setSync("متزامن ✓");if(!r)push()}catch(e){setSync("من غير نت · محفوظ على الموبايل")}}
 
@@ -138,7 +139,7 @@ function knowIt(id){ST.c[id]={iv:30,ef:2.6,n:1,l:0,d:today()+30,u:Date.now()};sa
 const revId=id=>"r:"+id,baseId=id=>id.startsWith("r:")?id.slice(2):id;
 function pool(lang){const ids=Object.keys(CARDS).filter(k=>CARDS[k].lang===lang);const out=[];ids.forEach(k=>{out.push(k);const r=ST.c[k];if(r&&r.iv>=3)out.push(revId(k))});return out}
 function buildSession(lang,mode,deck){
-  const N=mode==="quick"?10:30,NEW=mode==="quick"?6:deck?30:15,p=pool(lang).filter(k=>!deck||CARDS[baseId(k)].dk.id===deck);
+  const N=mode==="quick"?10:30,NEW=mode==="quick"?6:deck?30:15,dset=deck?new Set(String(deck).split(",")):null,p=pool(lang).filter(k=>!dset||dset.has(CARDS[baseId(k)].dk.id));
   const dueL=p.filter(k=>due(k)).sort((a,b)=>(ST.c[a].d-ST.c[b].d)||Math.random()-.5);
   const focus=ST.set.focus[lang];
   let news=p.filter(k=>isNew(k));
@@ -225,6 +226,7 @@ function render(){
     <h2>معاك قد إيه؟</h2>
     <div class="modes"><button class="main" data-mode="quick">⚡ دقيقتين<small>10 كروت</small></button><button data-mode="ten">☕ 10 دقايق<small>30 كارت</small></button>
       <button data-go="listen">🎧 مواصلات<small>من غير إيد، بالسماعات</small></button><button data-go="book">📖 قاعد بالكتاب<small>فصل كامل بكلماته</small></button></div>
+    ${lang==="de"&&BOOK?`<button class="flip" data-go="nw" style="margin:10px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line)">📚 Netzwerk${ST.set.nw?` · أنا في ${H(ST.set.nw.replace("-"," فصل "))}`:" · اختار الفصل اللي انت فيه"}</button>`:""}
     <div class="modes" style="grid-template-columns:repeat(${lang==="de"?4:3},1fr);margin-top:10px">${lang==="de"?`<button data-go="grammar" style="min-height:64px">📘 جرامر</button>`:`<button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}${lang==="de"?`<button data-go="exams" style="min-height:64px">🎯 اختبار</button>`:""}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
     ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${lang==="de"?"Deutsch":"English"}.</p>`:""}
     <div class="box" style="margin-top:14px"><h2>وصلت لفين</h2><div class="lv">${LEVELS[lang].map(l=>{const x=lvlPct(lang,l);return x?`<div class="lvr"><b>${l}</b><div class="bar"><i style="width:${x.p}%"></i></div><small>${x.p}%</small></div>`:`<div class="lvr"><b>${l}</b><span class="soon">قريب</span><small></small></div>`}).join("")}</div>
@@ -244,7 +246,7 @@ function render(){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>📘 جرامر في دقيقة</h2></div>${["A1","A2","B1"].map(l=>`<h2 style="margin-top:14px">${l}</h2><div class="ch">${DATA.grammar.map((g,i)=>[g,i]).filter(([g])=>(g.lvl||"A1")===l).map(([g,i])=>`<button data-gram="${i}"><div><b>${H(g.t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div>`).join("")}`;
   }else if(v==="gram"){
     const g=DATA.grammar[state.gi];
-    app.innerHTML=`<div class="top"><button class="back" ${state.from?`data-bdeck="${state.from}"`:`data-go="${state.next?"study":"grammar"}"`}>${state.next?"تخطّي":"رجوع"}</button><h2>📘 ${H(g.t)}</h2></div>
+    app.innerHTML=`<div class="top"><button class="back" ${state.fromCh?`data-nwch="${state.fromCh}"`:state.from?`data-bdeck="${state.from}"`:`data-go="${state.next?"study":"grammar"}"`}>${state.next?"تخطّي":"رجوع"}</button><h2>📘 ${H(g.t)}</h2></div>
     <div class="box"><p style="white-space:pre-line;line-height:1.9;margin:0">${H(g.r)}</p></div>
     <div class="words">${g.ex.map((x,i)=>`<div class="wr"><span></span><div><div class="d">${H(x[0])}</div><div class="a">${H(x[1])}</div></div><button data-gx="${i}">🔊</button></div>`).join("")}</div>
     ${DATA.drills[g.t]?`<button class="flip" id="drill" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">✏️ اتمرن عليها (${DATA.drills[g.t].length})</button>`:""}
@@ -271,6 +273,23 @@ function render(){
     <button class="flip" data-dsess="${d.id}" style="margin:0 0 12px">ابدأ كروت الفصل ده</button>
     ${gr.length?`<details class="box"><summary><b>📘 جرامر ${d.lvl}</b></summary><div class="ch" style="margin-top:10px">${gr.map(([g,i])=>`<button data-gram="${i}"><div><b>${H(g.t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div></details>`:""}
     <div class="words">${d.w.map((w,i)=>{const id=cid(d,i),r=ST.c[id],lv=!r?"":r.iv>=7?"l3":r.iv>=2?"l2":"l1";return `<div class="wr" style="grid-template-columns:auto 1fr auto auto"><span class="dot ${lv}"></span><div><div class="d">${H(w[0])}</div><div class="a">${H(w[1])}</div>${lang==="de"&&w[3]?`<div class="a" dir="ltr" style="text-align:left">${H(w[3])}</div>`:""}</div><button data-bsay="${i}" aria-label="انطق">🔊</button>${canListen()?`<button data-bmic="${i}" aria-label="جرب نطقك">🎤</button>`:""}</div>`}).join("")}</div>`;
+  }else if(v==="nw"){
+    if(!BOOK)return go("home");const cur=ST.set.nw||"",lv=state.nwl||(cur?cur.split("-")[0]:"A1");state.nwl=lv;
+    const chStat=c=>{let k=0,n=0;c.d.forEach(id=>{const dk=DECKS.de.find(x=>x.id===id);if(dk){const st=deckStats(dk);k+=st.k;n+=st.n}});return n?Math.round(100*k/n):0};
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>📚 Netzwerk neu</h2></div>
+    <p class="muted" style="margin-top:0">كل فصل في الكتاب مربوط بكلماته وقواعده هنا. علّم الفصل اللي انت فيه.</p>
+    <div class="tabs" style="grid-template-columns:repeat(3,1fr)">${["A1","A2","B1"].map(l=>`<button data-nwl="${l}" class="${l===lv?"on":""}">${l}</button>`).join("")}</div>
+    <div class="ch">${BOOK.ch.filter(c=>c.lv===lv).map(c=>{const key=c.lv+"-"+c.n;return `<button data-nwch="${key}"><div><b>${c.n}. ${H(c.t)}${key===cur?" 📍":""}</b><span class="tde" dir="rtl">${H(c.ar)}</span></div><span>${chStat(c)}%</span></button>`}).join("")}</div>`;
+  }else if(v==="nwch"){
+    const c=BOOK&&BOOK.ch.find(x=>x.lv+"-"+x.n===state.ch);if(!c)return go("nw");const here=ST.set.nw===state.ch;
+    const gi=c.g.map(t=>DATA.grammar.findIndex(g=>g.t===t)).filter(i=>i>=0),dks=c.d.map(id=>DECKS.de.find(x=>x.id===id)).filter(Boolean);
+    app.innerHTML=`<div class="top"><button class="back" data-nwl="${c.lv}" data-nwback="1">رجوع</button><h2>${c.lv} · ${c.n}. ${H(c.t)}</h2></div>
+    <p class="muted" style="margin-top:0">${H(c.ar)}</p>
+    <button class="flip" id="nwhere" style="margin:0 0 10px;${here?"":"background:var(--card);color:var(--ink);border:1px solid var(--line)"}">${here?"📍 انت هنا":"📍 أنا في الفصل ده"}</button>
+    <button class="flip" data-dsess="${c.d.join(",")}" style="margin:0 0 12px">ابدأ كروت الفصل (${dks.reduce((a,d)=>a+d.w.length,0)} كلمة)</button>
+    ${gi.length?`<h2>📘 القواعد</h2><div class="ch">${gi.map(i=>`<button data-gram="${i}"><div><b>${H(DATA.grammar[i].t)}</b></div><span>${ST.gseen.includes(i)?"✓":""}</span></button>`).join("")}</div>`:""}
+    <h2>🗂️ الكلمات</h2><div class="ch">${dks.map(d=>{const st=deckStats(d);return `<button data-bdeck="${d.id}"><div><b>${H(d.t)}</b>${d.tde?`<span class="tde">${H(d.tde)}</span>`:""}</div><span>${st.k}/${st.n}</span></button>`}).join("")}</div>
+    <p class="muted">الكلمات والقواعد هنا مكتوبة من عندنا على نفس مواضيع الفصل، مش منقولة من الكتاب.</p>`;
   }else if(v==="tips"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💡 تلخبطات</h2></div><p class="muted" style="margin-top:0">حاجات بتتلخبط كتير، ومتوزعة في كروت A1 لـB1.</p>
     <div class="words">${Object.values(CARDS).filter(c=>c.lang==="en"&&/ \/ /.test(c.w[0])).map(c=>`<div class="wr"><span></span><div><div class="d">${H(c.w[0])}</div><div class="a">${H(c.w[1])}</div><div class="a" dir="ltr" style="text-align:left">${H(c.w[2])}</div></div><button data-tsay="${c.id}">🔊</button></div>`).join("")}</div>`;
@@ -341,7 +360,11 @@ app.addEventListener("click",async e=>{
   if(t.dataset.deck)return go("deck",{deck:t.dataset.deck});
   if(t.dataset.mode){sess=buildSession(ST.set.lang,t.dataset.mode);if(!sess.q.length)return toast("مفيش كروت دلوقتي، جرب فصل تاني");
     if(t.dataset.mode==="ten"&&ST.set.lang==="de"){const gi=DATA.grammar.findIndex((_,i)=>!ST.gseen.includes(i));if(gi>=0)return go("gram",{gi,next:1})}return go("study")}
-  if(t.dataset.gram!=null)return go("gram",{gi:+t.dataset.gram,from:state.v==="bdeck"?state.deck:null});
+  if(t.dataset.gram!=null)return go("gram",{gi:+t.dataset.gram,from:state.v==="bdeck"?state.deck:null,fromCh:state.v==="nwch"?state.ch:null});
+  if(t.dataset.nwback)return go("nw",{nwl:t.dataset.nwl});
+  if(t.dataset.nwl){state.nwl=t.dataset.nwl;return render()}
+  if(t.dataset.nwch)return go("nwch",{ch:t.dataset.nwch,nwl:state.nwl});
+  if(t.id==="nwhere"){ST.set.nw=state.ch;save();toast("اتعلّم ✓");return render()}
   if(t.dataset.lv){state.lv=t.dataset.lv;return render()}
   if(t.dataset.exam)return startExam(t.dataset.exam);
   if(t.id==="drill")return startDrill(state.gi);
@@ -358,7 +381,7 @@ app.addEventListener("click",async e=>{
   if(t.dataset.bmic!=null){const d=DECKS[ST.set.lang].find(x=>x.id===state.deck);await micCheck(d.w[+t.dataset.bmic][0],d.lang);return}
   if(t.dataset.tsay){const c=CARDS[t.dataset.tsay];return say(c.w[2],"en")}
   if(t.dataset.gx!=null)return say(DATA.grammar[state.gi].ex[+t.dataset.gx][0],"de");
-  if(t.id==="gramok"){if(!ST.gseen.includes(state.gi)){ST.gseen.push(state.gi);save()}if(state.from)return go("bdeck",{deck:state.from});return go(state.next?"study":"grammar")}
+  if(t.id==="gramok"){if(!ST.gseen.includes(state.gi)){ST.gseen.push(state.gi);save()}if(state.fromCh)return go("nwch",{ch:state.fromCh});if(state.from)return go("bdeck",{deck:state.from});return go(state.next?"study":"grammar")}
   if(t.dataset.alang){state.al=t.dataset.alang;return render()}
   if(t.id==="bulkgo"){const lines=($("bulk").value||"").split(/\n/).map(x=>x.trim()).filter(Boolean);let n=0;const l=state.al||ST.set.lang,have=new Set(ST.own.map(o=>o.lang+"|"+o.d.toLowerCase()));
     lines.forEach((ln,i)=>{const p=ln.split(/\s*[=\t]\s*/);if(p.length<2||!p[0]||!p[1])return;if(have.has(l+"|"+p[0].toLowerCase()))return;have.add(l+"|"+p[0].toLowerCase());ST.own.push({id:Date.now().toString(36)+i,lang:l,d:p[0].slice(0,120),a:p[1].slice(0,120),x:(p[2]||"").slice(0,240)});n++});
