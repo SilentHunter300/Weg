@@ -231,7 +231,7 @@ function render(){
       <p class="muted" style="margin:10px 0 0">الكلمة بتتحسب "عارفها" لما متحتاجش تراجعها قبل أسبوع.</p></div>
     <h2>${lang==="de"?"الفصول":"المستويات"}</h2>
     ${(()=>{const lv=[...new Set(DECKS[lang].map(d=>d.lvl))];const cur=state.lv&&lv.includes(state.lv)?state.lv:lv[0];state.lvCur=cur;
-      return lv.length>2?`<div class="tabs" style="grid-template-columns:repeat(${lv.length},1fr)">${lv.map(l=>`<button data-lv="${l}" class="${l===cur?"on":""}">${l==="job"?"شغل":l==="own"?"كلماتي":l}</button>`).join("")}</div>`:""})()}
+      return lv.length>2?`<div class="tabs" style="grid-template-columns:repeat(${lv.length},1fr)">${lv.map(l=>`<button data-lv="${l}" class="${l===cur?"on":""}">${l==="job"?"شغل":l==="own"?"كلماتي":l==="verbs"?"أفعال":l}</button>`).join("")}</div>`:""})()}
     <div class="ch">${DECKS[lang].filter(d=>lang!=="de"||d.lvl===state.lvCur||[...new Set(DECKS[lang].map(x=>x.lvl))].length<=2).map(d=>{const st=deckStats(d);return `<button data-deck="${d.id}"><div>${lang==="de"?`<b>${H(d.t)}</b><span class="tde">${H(d.tde)}</span>`:`<b>${H(d.t)}</b>`}</div><span>${st.k}/${st.n}${ST.set.focus[lang]===d.id?" · 🎯":""}</span></button>`}).join("")}</div>
     <p class="muted">لينك الاستعادة في ⚙️ إعدادات. احفظه.</p>`;
   }else if(v==="deck"){
@@ -264,7 +264,7 @@ function render(){
     const lv=[...new Set(DECKS[lang].map(d=>d.lvl))].filter(l=>l!=="own");
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>📖 قاعد بالكتاب</h2></div>
     <p class="muted" style="margin-top:0">افتح الكتاب على نفس الموضوع، واختار هنا الفصل. هتلاقي كلماته كلها بالنطق، وتقدر تجرب نطقك بالمايك، وتبدأ كروته لوحده.</p>
-    ${lv.map(l=>`<h2>${l==="job"?"شغل":l}</h2><div class="ch">${DECKS[lang].filter(d=>d.lvl===l).map(d=>{const st=deckStats(d);return `<button data-bdeck="${d.id}"><div><b>${H(d.t)}</b>${d.tde?`<span class="tde">${H(d.tde)}</span>`:""}</div><span>${st.k}/${st.n}</span></button>`}).join("")}</div>`).join("")}`;
+    ${lv.map(l=>`<h2>${l==="job"?"شغل":l==="verbs"?"الأفعال الشاذة":l}</h2><div class="ch">${DECKS[lang].filter(d=>d.lvl===l).map(d=>{const st=deckStats(d);return `<button data-bdeck="${d.id}"><div><b>${H(d.t)}</b>${d.tde?`<span class="tde">${H(d.tde)}</span>`:""}</div><span>${st.k}/${st.n}</span></button>`}).join("")}</div>`).join("")}`;
   }else if(v==="bdeck"){
     const d=DECKS[lang].find(x=>x.id===state.deck),gr=lang==="de"?DATA.grammar.map((g,i)=>[g,i]).filter(([g])=>(g.lvl||"A1")===d.lvl):[];
     app.innerHTML=`<div class="top"><button class="back" data-go="book">رجوع</button><h2>📖 ${H(d.t)}</h2></div>
