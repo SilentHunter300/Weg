@@ -230,7 +230,7 @@ function render(){
     <div class="modes"><button class="main" data-mode="quick">⚡ دقيقتين<small>10 كروت</small></button><button data-mode="ten">☕ 10 دقايق<small>30 كارت</small></button>
       <button data-go="listen">🎧 مواصلات<small>من غير إيد، بالسماعات</small></button><button data-go="book">📖 قاعد بالكتاب<small>فصل كامل بكلماته</small></button></div>
     ${lang==="de"&&BOOK?`<button class="flip" data-go="nw" style="margin:10px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line)">📚 Netzwerk${ST.set.nw?` · أنا في ${H(ST.set.nw.replace("-"," فصل "))}`:" · اختار الفصل اللي انت فيه"}</button>`:""}
-    <div class="modes" style="grid-template-columns:repeat(${lang==="en"?3:4},1fr);margin-top:10px"><button data-go="grammar" style="min-height:64px">📘 جرامر</button><button data-go="exams" style="min-height:64px">🎯 اختبار${lang==="en"&&ST.set.enLvl?` · ${ST.set.enLvl}`:""}</button>${lang!=="en"?"":`<button data-go="biz" style="min-height:64px">💼 Business</button><button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
+    <div class="modes" style="grid-template-columns:repeat(${lang==="de"?4:3},1fr);margin-top:10px"><button data-go="grammar" style="min-height:64px">📘 جرامر</button><button data-go="exams" style="min-height:64px">🎯 اختبار${lang==="en"&&ST.set.enLvl?` · ${ST.set.enLvl}`:""}</button>${lang==="es"?`<button data-go="biz" style="min-height:64px">🗣️ اتكلم واكتب</button>`:""}${lang!=="en"?"":`<button data-go="biz" style="min-height:64px">💼 Business</button><button data-go="tips" style="min-height:64px">💡 تلخبطات</button>`}<button data-go="add" style="min-height:64px">✍️ ضيف كلمة</button><button data-go="settings" style="min-height:64px">⚙️ إعدادات</button></div>
     ${!hasVoice(lang)&&voices.length?`<p class="muted">⚠️ صوت ال${L} مش متحمل على الموبايل. من الإعدادات: Google Text-to-Speech ← حمّل ${LNATIVE[lang]}.</p>`:""}
     <div class="box" style="margin-top:14px"><h2>وصلت لفين</h2><div class="lv">${LEVELS[lang].map(l=>{const x=lvlPct(lang,l);return x?`<div class="lvr"><b>${l}</b><div class="bar"><i style="width:${x.p}%"></i></div><small>${x.p}%</small></div>`:`<div class="lvr"><b>${l}</b><span class="soon">قريب</span><small></small></div>`}).join("")}</div>
       <p class="muted" style="margin:10px 0 0">الكلمة بتتحسب "عارفها" لما متحتاجش تراجعها قبل أسبوع.</p></div>
@@ -312,16 +312,16 @@ function render(){
       <div class="card" style="min-height:180px"><div class="word" dir="ltr" style="font-size:22px">${H(q.q)}</div></div>
       <div class="ch">${q.o.map((o,k)=>`<button data-pl="${k}" dir="ltr"><div><b>${H(o)}</b></div></button>`).join("")}<button data-pl="-1"><div><b>مش عارف</b></div></button></div>`;
   }else if(v==="biz"){
-    const dr=ST.drafts||{};app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💼 كتابة Business</h2></div>
-    <p class="muted" style="margin-top:0">${DATA.biz.length} موقف من الشغل. اكتب بالإنجليزي، وبعدين انسخ وابعت لـ Claude يصحح.</p>
-    <div class="ch">${DATA.biz.map((b,i)=>`<button data-bz="${i}"><div><b>${H(b.t)}</b><span class="tde" dir="ltr">${H(b.task.slice(0,60))}…</span></div><span>${dr["biz:"+i]?"✎":""}</span></button>`).join("")}</div>`;
+    const es=ST.set.lang==="es",TK=es?DATA.estasks:DATA.biz,pf=es?"es:":"biz:",dr=ST.drafts||{};app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>${es?"🗣️ اتكلم واكتب":"💼 كتابة Business"}</h2></div>
+    <p class="muted" style="margin-top:0">${es?`${TK.length} مهمة (A1 وA2). 🎤 للكلام أو اكتب، وبعدين انسخ وابعت لـ Claude يصحح.`:`${TK.length} موقف من الشغل. اكتب بالإنجليزي، وبعدين انسخ وابعت لـ Claude يصحح.`}</p>
+    <div class="ch">${TK.map((b,i)=>`<button data-bz="${i}"><div><b>${es?(b.s?"🗣️ ":"✍️ ")+b.lvl+" · ":""}${H(b.t)}</b><span class="tde" dir="ltr">${H(b.task.slice(0,60))}…</span></div><span>${dr[pf+i]?"✎":""}</span></button>`).join("")}</div>`;
   }else if(v==="bz"){
-    const b=DATA.biz[state.bi],dr=ST.drafts||{};state.ch="biz";
-    app.innerHTML=`<div class="top"><button class="back" data-go="biz">رجوع</button><h2>💼 ${H(b.t)}</h2></div>
+    const es=ST.set.lang==="es",b=(es?DATA.estasks:DATA.biz)[state.bi],dr=ST.drafts||{};state.ch=es?"es":"biz";
+    app.innerHTML=`<div class="top"><button class="back" data-go="biz">رجوع</button><h2>${es?(b.s?"🗣️":"✍️"):"💼"} ${H(b.t)}</h2></div>
     <div class="box" dir="ltr" style="text-align:left">${H(b.task)}</div>
     <p class="muted">جمل ممكن تستخدمها:</p><div class="words">${b.ph.map(x=>`<div class="wr"><span></span><div><div class="d" dir="ltr">${H(x)}</div></div></div>`).join("")}</div>
-    <textarea id="tk_${state.bi}" dir="ltr" rows="9" placeholder="Write here…" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-top:10px">${H(dr["biz:"+state.bi]||"")}</textarea>
-    <button class="flip" id="bzcopy" style="margin-top:8px">📋 انسخ وابعته لـ Claude</button>`;
+    <textarea id="tk_${state.bi}" dir="ltr" rows="9" placeholder="${es?(b.s?"اضغط 🎤 واتكلم، أو اكتب…":"Escribe aquí…"):"Write here…"}" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-top:10px">${H(dr[state.ch+":"+state.bi]||"")}</textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">${es&&b.s&&canListen()?`<button id="bzmic" style="flex:0 0 auto">🎤</button>`:""}<button class="flip" id="bzcopy" style="margin:0;flex:1">📋 انسخ وابعته لـ Claude</button></div>`;
   }else if(v==="tips"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💡 تلخبطات</h2></div><p class="muted" style="margin-top:0">حاجات بتتلخبط كتير، ومتوزعة في كروت A1 لـB1.</p>
     <div class="words">${Object.values(CARDS).filter(c=>c.lang==="en"&&/ \/ /.test(c.w[0])).map(c=>`<div class="wr"><span></span><div><div class="d">${H(c.w[0])}</div><div class="a">${H(c.w[1])}</div><div class="a" dir="ltr" style="text-align:left">${H(c.w[2])}</div></div><button data-tsay="${c.id}">🔊</button></div>`).join("")}</div>`;
@@ -403,6 +403,10 @@ app.addEventListener("click",async e=>{
     const msg=`صحح الألماني بتاعي (مستوى ${c?c.lv:""}).\nالمهمة (${k==="s"?"كلام، متحول لنص من المايك":"كتابة"}): ${tk[k]}\n\nاللي ${k==="s"?"قلته":"كتبته"}:\n${txt}\n\nعايز: النسخة المصححة، والأغلاط في نقط قصيرة مع السبب، وجملة أو اتنين أحسن.`;
     try{await navigator.clipboard.writeText(msg);toast("اتنسخ ✓ الصقه في Claude")}catch(x){prompt("انسخ النص ده:",msg)}return}
   if(t.dataset.bz!=null)return go("bz",{bi:+t.dataset.bz});
+  if(t.id==="bzmic"){const ta=$("tk_"+state.bi);try{const r=new SR();r.lang="es-ES";r.interimResults=false;r.onresult=ev=>{const x=ev.results[0][0].transcript;ta.value=(ta.value?ta.value+" ":"")+x;ta.dispatchEvent(new Event("input",{bubbles:true}))};r.onerror=()=>toast("المايك مش شغال");r.start();toast("🎤 Habla…")}catch(x){toast("المايك مش شغال")}return}
+  if(t.id==="bzcopy"&&ST.set.lang==="es"){const b=DATA.estasks[state.bi],txt=($("tk_"+state.bi).value||"").trim();if(!txt)return toast("اكتب أو اتكلم الأول");
+    const msg=`صحح الإسباني بتاعي (إسباني إسبانيا، مستوى ${b.lvl}).\nالمهمة (${b.s?"كلام، متحول لنص من المايك":"كتابة"}): ${b.task}\n\nاللي ${b.s?"قلته":"كتبته"}:\n${txt}\n\nعايز: النسخة المصححة، والأغلاط في نقط قصيرة مع السبب بالمصري، وجملة أو اتنين أطبع.`;
+    try{await navigator.clipboard.writeText(msg);toast("اتنسخ ✓ الصقه في Claude")}catch(x){prompt("انسخ النص ده:",msg)}return}
   if(t.id==="bzcopy"){const b=DATA.biz[state.bi],txt=($("tk_"+state.bi).value||"").trim();if(!txt)return toast("اكتب الأول");
     const msg=`Please correct my business English (target: C1, professional tone).\nTask: ${b.task}\n\nMy text:\n${txt}\n\nI want: the corrected version, my mistakes as short bullet points with the reason (explain in Egyptian Arabic), and one more natural way to say the key sentences.`;
     try{await navigator.clipboard.writeText(msg);toast("اتنسخ ✓ الصقه في Claude")}catch(x){prompt("انسخ النص ده:",msg)}return}

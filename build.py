@@ -33,6 +33,7 @@ from content_es_a1g import GRAMMAR_ES_A1, DRILLS_ES_A1
 from content_es_a2 import ES_A2
 from content_es_a2b import ES_A2B
 from content_es_a2g import GRAMMAR_ES_A2, DRILLS_ES_A2
+from content_es_exams import ES_EXAMS, ES_TASKS
 DRILLS.update(DRILLS_ES_A2)
 DRILLS.update(DRILLS_ES_A1)
 _hes={w[0].lower() for d in ES_A1 for w in d['w']}
@@ -46,6 +47,7 @@ for d in ES_A1B+ES_A2+ES_A2B:
 from content_en_exams import EN_EXAMS, BIZ_TASKS
 EXAMS={k:v for l in ['A1','A2','B1'] for k,v in [(l,EXAMS[l]),(l+' · 2',EXAMS_V[l+' · 2']),(l+' · 3',EXAMS_V[l+' · 3'])]}
 EXAMS.update(EN_EXAMS)
+EXAMS.update(ES_EXAMS)
 _have={w[0].lower() for d in EN_LOW+EN for w in d['w']}
 for d in EN_LOW2+EN_MORE:
     keep=[]
@@ -79,6 +81,6 @@ for g in GRAMMAR_DE+GRAMMAR_A1X: g['lvl']='A1'
 for d in EN:
     if d['id']=='enC2': d['w']=d['w']+[x for x in EN_C2_MORE]
 key=open('src/anon_key.txt').read().strip()
-h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A1Z+DE_A2+DE_A2X+DE_A2Y+DE_A2Z+DE_A2W+DE_B1+DE_B1X+DE_B1Y+DE_B1Z+DE_B1W+DE_B1V+DE_B1U+DE_B1T+[WORK_DE,VERBS],"en":EN_LOW+EN_LOW2+EN+EN_MORE,"es":ES_A1+ES_A1B+ES_A2+ES_A2B,"grammar":GRAMMAR_DE+GRAMMAR_A1X+GRAMMAR_A2+GRAMMAR_A2X+GRAMMAR_B1+GRAMMAR_B1X+GRAMMAR_EN+GRAMMAR_ES_A1+GRAMMAR_ES_A2,"exams":EXAMS,"tasks":TASKS,"place":PLACEMENT_EN,"biz":BIZ_TASKS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
+h=open('src/app.html',encoding='utf8').read().replace('__DATA__',json.dumps({"de":DE_A1+DE_A1X+DE_A1Y+DE_A1Z+DE_A2+DE_A2X+DE_A2Y+DE_A2Z+DE_A2W+DE_B1+DE_B1X+DE_B1Y+DE_B1Z+DE_B1W+DE_B1V+DE_B1U+DE_B1T+[WORK_DE,VERBS],"en":EN_LOW+EN_LOW2+EN+EN_MORE,"es":ES_A1+ES_A1B+ES_A2+ES_A2B,"grammar":GRAMMAR_DE+GRAMMAR_A1X+GRAMMAR_A2+GRAMMAR_A2X+GRAMMAR_B1+GRAMMAR_B1X+GRAMMAR_EN+GRAMMAR_ES_A1+GRAMMAR_ES_A2,"exams":EXAMS,"tasks":TASKS,"place":PLACEMENT_EN,"biz":BIZ_TASKS,"estasks":ES_TASKS,"drills":DRILLS},ensure_ascii=False)).replace('__KEY__',key)
 open('index.html','w',encoding='utf8').write(h)
 print(len(h), [sum(len(d['w']) for d in L) for L in (DE_A1+DE_A1X+DE_A1Y+DE_A1Z,DE_A2+DE_A2X+DE_A2Y+DE_A2Z+DE_A2W,DE_B1+DE_B1X+DE_B1Y+DE_B1Z+DE_B1W+DE_B1V+DE_B1U+DE_B1T)], sum(len(d['w']) for d in EN_LOW+EN_LOW2+EN+EN_MORE), 'es', [sum(len(d['w']) for d in x) for x in (ES_A1+ES_A1B,ES_A2+ES_A2B)])
