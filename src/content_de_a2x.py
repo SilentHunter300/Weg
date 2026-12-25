@@ -63,7 +63,7 @@ DE_A2X = [
   ["die Klimaanlage, -n","التكييف","air conditioning","Die Klimaanlage funktioniert nicht.","التكييف مش شغال."],
   ["die Aussicht","المنظر","view","Das Zimmer hat eine schöne Aussicht.","الأوضة ليها منظر حلو."],
   ["ruhig gelegen","في مكان هادي","in a quiet location","Das Hotel ist ruhig gelegen.","الفندق في مكان هادي."],
-  ["die Buchung, -en","الحجز","booking","Ich habe eine Buchung auf den Namen AbdElHamid.","عندي حجز باسم عبد الحميد."],
+  ["die Buchung, -en","الحجز","booking","Ich habe eine Buchung auf den Namen Fathy.","عندي حجز باسم فتحي."],
   ["stornieren","يلغي (حجز)","to cancel","Kann ich die Buchung stornieren?","ممكن ألغي الحجز؟"],
   ["die Ferienwohnung, -en","شقة مصيف","holiday flat","Wir mieten eine Ferienwohnung am Meer.","هنأجر شقة على البحر."],
   ["der Campingplatz, -¨e","مكان التخييم","campsite","Der Campingplatz ist voll.","مكان التخييم مليان."],

@@ -49,6 +49,6 @@ WORK_DE = {"id":"dework","t":"شغل إنبال","tde":"Deutsch im Job","w":[
  ["Ich bin einverstanden.","أنا موافق","I agree","Ja, ich bin einverstanden.","أيوه، أنا موافق."],
  ["Das ist eine gute Idee.","دي فكرة حلوة","that's a good idea","Das ist eine gute Idee, machen wir das.","دي فكرة حلوة، يلا نعملها."],
  ["Viele Grüße","تحياتي (آخر إيميل)","best regards","Viele Grüße, Youssef","تحياتي، يوسف"],
- ["Mit freundlichen Grüßen","مع خالص التحية (رسمي)","kind regards","Mit freundlichen Grüßen, Youssef AbdElHamid","مع خالص التحية، يوسف عبد الحميد"],
+ ["Mit freundlichen Grüßen","مع خالص التحية (رسمي)","kind regards","Mit freundlichen Grüßen, Youssef","مع خالص التحية، يوسف"],
  ["Wie war Ihr Wochenende?","الويك إند كان عامل إيه؟","how was your weekend?","Hallo Laura! Wie war dein Wochenende?","أهلاً لورا! الويك إند كان عامل إيه؟"],
  ["Schönen Feierabend!","آخر يوم سعيد! (بعد الشغل)","have a nice evening (after work)","Tschüss und schönen Feierabend!","باي وآخر يوم سعيد!"]]}

@@ -131,7 +131,7 @@ DE_A2Y = [
   ["wach","صاحي","awake","Bist du schon wach?","صحيت؟"],
   ["beliebt","محبوب / مطلوب","popular","Das Café ist sehr beliebt.","الكافيه عليه طلب كتير."]]},
  {"id":"a2y6","t":"التليفون والإيميل","tde":"Telefon und E-Mail","w":[
-  ["Hier spricht …","معاك …","this is … speaking","Guten Tag, hier spricht Youssef AbdElHamid.","نهارك سعيد، معاك يوسف عبد الحميد."],
+  ["Hier spricht …","معاك …","this is … speaking","Guten Tag, hier spricht Youssef.","نهارك سعيد، معاك يوسف."],
   ["Kann ich bitte … sprechen?","ممكن أكلم …؟","may I speak to …?","Kann ich bitte Frau Weber sprechen?","ممكن أكلم مدام فيبر؟"],
   ["verbinden","يحوّل (مكالمة)","to put through","Ich verbinde Sie.","هحوّلك."],
   ["besetzt","مشغول (الخط)","busy (line)","Die Leitung ist besetzt.","الخط مشغول."],
